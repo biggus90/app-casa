@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Casa" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Casa Gus & Laura</title>
+  <style>
+    :root {
+      --bg: #f4f6f9; --card: #ffffff; --text: #111827; --muted: #6b7280;
+      --primary: #2563eb; --primary-soft: #dbeafe; --danger: #dc2626;
+      --ok: #16a34a; --warn: #d97706; --warn-soft: #fef3c7; --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .sync-dot { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #e5e7eb; color: #374151; font-weight: 600; }
+    .sync-dot.ok { background: #dcfce7; color: #166534; }
+    .sync-dot.pending { background: #fef3c7; color: #92400e; }
+    .icon-btn { border: none; background: transparent; font-size: 20px; padding: 6px; cursor: pointer; border-radius: 8px; }
+    main { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
+    .hidden { display: none !important; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 6px 11px; border-radius: 99px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .seg { display: flex; background: #e5e7eb; border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+    .seg button {
+      flex: 1; border: none; background: transparent; padding: 7px; border-radius: 8px;
+      font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+    }
+    .seg button.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+    .card {
+      background: var(--card); border-radius: 14px; padding: 12px 14px;
+      margin-bottom: 10px; border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .title { font-weight: 650; font-size: 15px; margin: 0 0 4px; }
+    .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600; background: #f3f4f6; color: #374151; }
+    .badge.hija { background: #fce7f3; color: #9d174d; }
+    .badge.medico { background: #fee2e2; color: #991b1b; }
+    .badge.ocio { background: #e0e7ff; color: #3730a3; }
+    .badge.desp { background: #fef3c7; color: #92400e; }
+    .badge.mail { background: #dbeafe; color: #1e40af; }
+
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+    .cal-day {
+      padding: 8px 2px; border-radius: 10px; cursor: pointer; font-size: 13px;
+      position: relative; min-height: 40px; display: flex; flex-direction: column; align-items: center;
+    }
+    .cal-day.today { border: 1.5px solid var(--primary); font-weight: 700; }
+    .cal-day.selected { background: var(--primary); color: #fff; }
+    .cal-dots { display: flex; gap: 2px; margin-top: 3px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+    .cal-day.selected .cal-dot { background: #fff; }
+    .cal-dot.hija { background: #db2777; }
+
+    .add-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+    .add-bar input, .add-bar select {
+      font-size: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+    }
+    .add-bar input { flex: 1; min-width: 0; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
+      font-size: 14px; cursor: pointer; background: var(--primary); color: #fff;
+    }
+    .btn.sec { background: #e5e7eb; color: var(--text); }
+    .btn.danger { background: #fee2e2; color: var(--danger); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .shop-item {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+      background: var(--card); border-radius: 12px; margin-bottom: 7px; border: 1px solid var(--border);
+    }
+    .shop-item.done { opacity: .55; }
+    .shop-item.done .shop-name { text-decoration: line-through; }
+    .check-circle {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #9ca3af;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;
+    }
+    .shop-item.done .check-circle { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    nav.bottom button {
+      border: none; background: transparent; padding: 9px 4px; font-size: 11px;
+      color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--primary); font-weight: 700; }
+    nav.bottom button span.ico { font-size: 20px; }
+
+    .fab {
+      position: fixed; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 30; width: 56px; height: 56px; border-radius: 50%; border: none;
+      background: var(--primary); color: #fff; font-size: 28px;
+      box-shadow: 0 6px 16px rgba(37,99,235,.35); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.48); z-index: 50;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal {
+      background: var(--card); width: 100%; max-width: 640px; max-height: 92vh;
+      overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+    }
+    .modal h2 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    .field input[type=text], .field input[type=date], .field input[type=time], .field input[type=number], .field input[type=password], .field textarea, .field select {
+      width: 100%; font-size: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .mail-btn {
+      border: 1.5px solid var(--border); background: #fff; padding: 10px 8px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .mail-btn.on { border-color: var(--primary); background: var(--primary-soft); color: #1e40af; }
+    .dur-box { padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); }
+    .dur-box.need-input { border-color: var(--warn); background: var(--warn-soft); }
+    .toast {
+      position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px;
+      z-index: 80; box-shadow: 0 4px 12px rgba(0,0,0,.25); max-width: 90%; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏡 Casa <span id="syncStatus" class="sync-dot">Cargando...</span></h1>
+  <div>
+    <button class="icon-btn" onclick="loadAll(true)" title="Refrescar">🔄</button>
+    <button class="icon-btn" onclick="openSetupModal()" title="Ajustes">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <!-- AGENDA -->
+  <section id="tab-agenda">
+    <div class="seg">
+      <button id="viewCalBtn" class="active" onclick="setAgendaView('cal')">Calendario</button>
+      <button id="viewListBtn" onclick="setAgendaView('list')">Lista</button>
+    </div>
+    <div class="chips" id="agendaFilters"></div>
+    <div id="calendarCard" class="card">
+      <div class="cal-head">
+        <button class="btn sec sm" onclick="shiftMonth(-1)">◀</button>
+        <span id="calMonthLabel"></span>
+        <button class="btn sec sm" onclick="shiftMonth(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div id="agendaList"></div>
+  </section>
+
+  <!-- BACKLOG -->
+  <section id="tab-backlog" class="hidden">
+    <div class="card-row" style="margin-bottom:10px;align-items:center">
+      <strong>Backlog de tareas</strong>
+      <button class="btn sm" onclick="openTaskModal()">+ Nueva tarea</button>
+    </div>
+    <div class="chips" id="backlogFilters"></div>
+    <div id="backlogList"></div>
+  </section>
+
+  <!-- COMPRA -->
+  <section id="tab-compra" class="hidden">
+    <div class="add-bar">
+      <input id="shopInput" type="text" placeholder="Añadir producto..." onkeydown="if(event.key==='Enter') addShopManual()" />
+      <select id="shopStore">
+        <option>Súper</option><option>Farmacia</option><option>Bebé</option><option>Amazon</option><option>Otros</option>
+      </select>
+      <button class="btn" onclick="addShopManual()">+</button>
+    </div>
+    <div class="chips" id="shopStoreFilters"></div>
+    <div class="card-row" style="margin-bottom:10px;align-items:center">
+      <button class="btn sec sm" onclick="toggleBasicosPanel()">⭐ Básicos de siempre</button>
+      <button class="btn danger sm" onclick="clearDoneShop()">🧹 Limpiar comprados</button>
+    </div>
+    <div id="basicosPanel" class="card hidden">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#374151">Pulsa para añadir a la lista activa:</div>
+      <div class="chips" id="basicosChips"></div>
+    </div>
+    <div id="shopList"></div>
+  </section>
+
+  <!-- FICHA HIJA -->
+  <section id="tab-hija" class="hidden">
+    <div class="card">
+      <div class="card-row" style="margin-bottom:10px;align-items:center">
+        <strong>👶 Ficha rápida de nuestra hija</strong>
+        <button class="btn sm" onclick="saveFicha()">Guardar</button>
+      </div>
+      <div id="fichaFields"></div>
+      <button class="btn sec sm" style="margin-top:8px" onclick="addFichaRow()">+ Añadir campo</button>
+    </div>
+  </section>
+</main>
+
+<button class="fab" onclick="smartFab()" title="Añadir">+</button>
+
+<nav class="bottom">
+  <button class="active" onclick="switchTab('agenda', this)"><span class="ico">📅</span>Agenda</button>
+  <button onclick="switchTab('backlog', this)"><span class="ico">📌</span>Backlog</button>
+  <button onclick="switchTab('compra', this)"><span class="ico">🛒</span>Compra</button>
+  <button onclick="switchTab('hija', this)"><span class="ico">👶</span>Hija</button>
+</nav>
+
+<!-- MODAL EVENTO -->
+<div id="eventModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('eventModal')">
+  <div class="modal">
+    <h2><span id="evModalTitle">Nuevo evento</span> <button class="icon-btn" onclick="closeModal('eventModal')">✕</button></h2>
+    <input type="hidden" id="evId" />
+    <input type="hidden" id="evSourceTaskId" />
+
+    <div class="field">
+      <label>Título del evento</label>
+      <input id="evTitulo" type="text" placeholder="Ej: Pediatra revisión / Cena amigos" />
+    </div>
+
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input id="evFecha" type="date" /></div>
+      <div class="field"><label>Hora inicio</label><input id="evHora" type="time" /></div>
+    </div>
+
+    <div class="field dur-box" id="durBox">
+      <label id="durLabel">⏱️ ¿Cuánto tiempo dura? (obligatorio)</label>
+      <div class="chips" id="durChips"></div>
+      <div id="durCustomWrap" class="hidden" style="margin-top:6px">
+        <input id="evDurCustom" type="number" min="5" step="5" placeholder="Minutos exactos (ej: 75)" oninput="setCustomDur(this.value)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Categoría</label>
+      <div class="chips" id="evCatChips"></div>
+    </div>
+
+    <div class="field">
+      <label>¿Quién asiste?</label>
+      <div class="chips" id="evAsistChips"></div>
+    </div>
+
+    <div class="field">
+      <label>📧 ¿A qué correos enviamos la convocatoria?</label>
+      <div class="chips">
+        <button type="button" class="chip" onclick="presetEmails('all')">Los 4</button>
+        <button type="button" class="chip" onclick="presetEmails('gus')">Solo Gus</button>
+        <button type="button" class="chip" onclick="presetEmails('laura')">Solo Laura</button>
+        <button type="button" class="chip" onclick="presetEmails('personal')">Solo personales</button>
+      </div>
+      <div class="mail-grid">
+        <button type="button" id="m_gusPersonal" class="mail-btn" onclick="toggleMail('gusPersonal')">Gus Personal</button>
+        <button type="button" id="m_gusTrabajo" class="mail-btn" onclick="toggleMail('gusTrabajo')">Gus Trabajo</button>
+        <button type="button" id="m_lauraPersonal" class="mail-btn" onclick="toggleMail('lauraPersonal')">Laura Personal</button>
+        <button type="button" id="m_lauraTrabajo" class="mail-btn" onclick="toggleMail('lauraTrabajo')">Laura Trabajo</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500;font-size:13px">
+        <input type="checkbox" id="evDiscreto" checked style="width:18px;height:18px" />
+        Envío desdoblado (en trabajo saldrá "Ocupado — Personal")
+      </label>
+    </div>
+
+    <div class="field">
+      <label>🚗 ¿Bloquear desplazamientos? (se envían convos aparte)</label>
+      <div class="chips" id="evDespChips"></div>
+      <div id="evDespModoWrap" class="chips hidden">
+        <button type="button" id="dm_ida" class="chip" onclick="setDespModo('ida')">Solo ida</button>
+        <button type="button" id="dm_ida_vuelta" class="chip" onclick="setDespModo('ida_vuelta')">Ida y vuelta</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notas (solo visibles en correos personales)</label>
+      <textarea id="evNotas" rows="2" placeholder="Dirección, llevar cartilla..."></textarea>
+    </div>
+
+    <div class="row2">
+      <button class="btn sec" onclick="closeModal('eventModal')">Cancelar</button>
+      <button class="btn" id="evSaveBtn" onclick="saveEvent()">Guardar y enviar convos</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAREA -->
+<div id="taskModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('taskModal')">
+  <div class="modal">
+    <h2><span id="tkModalTitle">Nueva tarea (Backlog)</span> <button class="icon-btn" onclick="closeModal('taskModal')">✕</button></h2>
+    <input type="hidden" id="tkId" />
+    <div class="field">
+      <label>¿Qué hay que hacer?</label>
+      <input id="tkTitulo" type="text" placeholder="Ej: Cambiar filtros del coche" />
+    </div>
+    <div class="field">
+      <label>Owner</label>
+      <div class="chips" id="tkOwnerChips"></div>
+    </div>
+    <div class="field">
+      <label>Etiqueta</label>
+      <div class="chips" id="tkCatChips"></div>
+    </div>
+    <div class="field">
+      <label>Notas</label>
+      <textarea id="tkNotas" rows="2"></textarea>
+    </div>
+    <div class="row2">
+      <button class="btn sec" onclick="closeModal('taskModal')">Cancelar</button>
+      <button class="btn" onclick="saveTask()">Guardar en Backlog</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AJUSTES -->
+<div id="setupModal" class="modal-bg hidden" onclick="if(event.target===this && getCreds().url) closeModal('setupModal')">
+  <div class="modal">
+    <h2>⚙️ Ajustes <span style="font-size:12px;color:var(--muted);font-weight:500">v1.0</span></h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0">
+      Estos datos se guardan solo en este teléfono (nunca en GitHub).
+    </p>
+    <div class="field">
+      <label>URL de Google Apps Script (termina en /exec)</label>
+      <input id="cfgUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="field">
+      <label>PIN familiar (APP_PIN)</label>
+      <input id="cfgPin" type="password" inputmode="numeric" placeholder="Ej: 4829" />
+    </div>
+    <button class="btn" style="width:100%;margin-bottom:10px" onclick="saveConnection()">Guardar y conectar</button>
+    <button class="btn sec" style="width:100%" onclick="forceAppUpdate()">🔄 Forzar actualización visual (no borra datos)</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// Icono limpio para iPhone al añadir a pantalla de inicio
+(function setAppleIcon() {
+  try {
+    const c = document.createElement('canvas'); c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#2563eb'; ctx.fillRect(0, 0, 180, 180);
+    ctx.font = '100px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🏡', 90, 96);
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon'; link.href = c.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+
+const STORAGE_KEY = 'casa_app_cache_v1';
+const QUEUE_KEY = 'casa_app_queue_v1';
+const CATS = ['Hija', 'Médico', 'Amigos/Ocio', 'Casa', 'Gestiones'];
+const OWNERS = ['Gus', 'Laura', 'Ambos'];
+const ASISTS = ['Los dos', 'Solo Gus', 'Solo Laura'];
+const DURS = [30, 45, 60, 90, 120, 180];
+const DESPS = [0, 15, 30, 45, 60];
+const STORES = ['Todas', 'Súper', 'Farmacia', 'Bebé', 'Amazon', 'Otros'];
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"agenda":[],"compra":[],"ficha":[],"config":{}}');
+let offlineQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+let currentTab = 'agenda';
+let agendaView = 'cal';
+let calDate = new Date();
+let selectedDay = todayIso();
+
+let fAgenda = { etiqueta: 'Todas', asistencia: 'Todos' };
+let fBacklog = { owner: 'Todos', showDone: false };
+let fShopStore = 'Todas';
+let evForm = {};
+let tkForm = { id: '', owner: 'Ambos', etiqueta: 'Casa' };
+
+function todayIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function setSyncBadge(text, cls) {
+  const el = document.getElementById('syncStatus');
+  el.textContent = text;
+  el.className = 'sync-dot ' + (cls || '');
+}
+
+function getCreds() {
+  return {
+    url: (localStorage.getItem('casa_api_url') || '').trim(),
+    pin: (localStorage.getItem('casa_api_pin') || '').trim()
+  };
+}
+
+function smartFab() {
+  if (currentTab === 'backlog') openTaskModal();
+  else if (currentTab === 'compra') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('shopInput').focus();
+  }
+  else if (currentTab === 'hija') addFichaRow();
+  else openEventModal();
+}
+
+async function apiCall(action, payload = {}) {
+  const { url, pin } = getCreds();
+  if (!url || !pin) { openSetupModal(); throw new Error('Configura URL y PIN en Ajustes'); }
+
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, pin, payload })
+  });
+  const raw = await resp.text();
+  let json;
+  try {
+    json = JSON.parse(raw);
+  } catch (e) {
+    throw new Error('Respuesta inválida: revisa que la URL termina en /exec y el acceso esté en "Cualquier persona".');
+  }
+  if (!json.ok) throw new Error(json.error || 'Error del servidor');
+  if (json.data) {
+    state = json.data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  return json;
+}
+
+async function loadAll(showMsg = false) {
+  const { url, pin } = getCreds();
+  if (!url || !pin) { openSetupModal(); return; }
+  setSyncBadge('Sincronizando...', 'pending');
+  try {
+    await flushOfflineQueue();
+    await apiCall('getAll');
+    setSyncBadge('Sincronizado', 'ok');
+    renderAll();
+    if (showMsg) toast('Datos actualizados');
+  } catch (e) {
+    setSyncBadge('Modo offline', 'pending');
+    renderAll();
+    if (showMsg) toast(e.message || 'Sin red (usando caché local)');
+  }
+}
+
+async function queueOrRun(action, payload) {
+  offlineQueue.push({ action, payload });
+  localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue));
+  await flushOfflineQueue();
+}
+
+async function flushOfflineQueue() {
+  if (!offlineQueue.length) return;
+  setSyncBadge('Guardando...', 'pending');
+  while (offlineQueue.length > 0) {
+    const job = offlineQueue[0];
+    try {
+      await apiCall(job.action, job.payload);
+      offlineQueue.shift();
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue));
+    } catch (e) {
+      setSyncBadge('Pendiente (' + offlineQueue.length + ')', 'pending');
+      return;
+    }
+  }
+  setSyncBadge('Sincronizado', 'ok');
+  renderAll();
+}
+
+window.addEventListener('online', () => flushOfflineQueue());
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function renderAll() {
+  renderAgenda();
+  renderBacklog();
+  renderCompra();
+  renderFicha();
+}
+
+// ============================================================================
+// AGENDA
+// ============================================================================
+function setAgendaView(v) {
+  agendaView = v;
+  document.getElementById('viewCalBtn').classList.toggle('active', v === 'cal');
+  document.getElementById('viewListBtn').classList.toggle('active', v === 'list');
+  document.getElementById('calendarCard').classList.toggle('hidden', v !== 'cal');
+  renderAgenda();
+}
+
+function shiftMonth(delta) {
+  calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+  renderAgenda();
+}
+
+function renderAgenda() {
+  const fl = document.getElementById('agendaFilters');
+  fl.innerHTML = '';
+  const addF = (label, active, fn) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (active ? ' active' : '');
+    b.textContent = label;
+    b.onclick = fn;
+    fl.appendChild(b);
+  };
+  addF('👶 Hija', fAgenda.etiqueta === 'Hija', () => { fAgenda.etiqueta = fAgenda.etiqueta === 'Hija' ? 'Todas' : 'Hija'; renderAgenda(); });
+  ['Todos', 'Los dos', 'Solo Gus', 'Solo Laura'].forEach(a => {
+    addF(a === 'Todos' ? '👥 Todos' : a, fAgenda.asistencia === a, () => { fAgenda.asistencia = a; renderAgenda(); });
+  });
+
+  const events = (state.agenda || []).filter(x => {
+    if (x.tipo !== 'Evento' || x.estado === 'Cancelado') return false;
+    if (fAgenda.etiqueta !== 'Todas' && x.etiqueta !== fAgenda.etiqueta) return false;
+    if (fAgenda.asistencia !== 'Todos' && x.asistencia !== fAgenda.asistencia) return false;
+    return true;
+  }).sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
+
+  if (agendaView === 'cal') {
+    const y = calDate.getFullYear(), m = calDate.getMonth();
+    const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    document.getElementById('calMonthLabel').textContent = meses[m] + ' ' + y;
+
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = ['L','M','X','J','V','S','D'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+    const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < firstDow; i++) grid.innerHTML += '<div></div>';
+
+    const today = todayIso();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      const dayEvs = events.filter(e => e.fecha === iso);
+      const dots = dayEvs.slice(0, 3).map(e => `<span class="cal-dot ${e.etiqueta==='Hija'?'hija':''}"></span>`).join('');
+      const cls = ['cal-day', iso === today ? 'today' : '', iso === selectedDay ? 'selected' : ''].join(' ');
+      grid.innerHTML += `<div class="${cls}" onclick="selectedDay='${iso}';renderAgenda()"><span>${d}</span><div class="cal-dots">${dots}</div></div>`;
+    }
+  }
+
+  const visible = agendaView === 'cal'
+    ? events.filter(e => e.fecha === selectedDay)
+    : events.filter(e => e.fecha >= todayIso());
+
+  const list = document.getElementById('agendaList');
+  if (!visible.length) {
+    list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">No hay eventos ${agendaView==='cal'?'el '+selectedDay:'próximos'}.</div>`;
+    return;
+  }
+
+  list.innerHTML = visible.map(ev => {
+    const mBadges = [];
+    if (ev.correos?.gusPersonal) mBadges.push('GP');
+    if (ev.correos?.gusTrabajo) mBadges.push('GT');
+    if (ev.correos?.lauraPersonal) mBadges.push('LP');
+    if (ev.correos?.lauraTrabajo) mBadges.push('LT');
+    const catCls = ev.etiqueta === 'Hija' ? 'hija' : (ev.etiqueta === 'Médico' ? 'medico' : 'ocio');
+    const despTxt = ev.desplazamientoMin > 0 ? `<span class="badge desp">🚗 ${ev.desplazamientoMin}m (${ev.desplazamientoModo==='ida_vuelta'?'I/V':'Ida'})</span>` : '';
+    return `
+      <div class="card">
+        <div class="card-row">
+          <div style="flex:1" onclick="openEventModal('${ev.id}')">
+            <div class="title">${ev.horaInicio} · ${esc(ev.titulo)}</div>
+            <div class="meta">
+              <span>📅 ${ev.fecha}</span>
+              <span>⏱️ ${ev.duracionMin}m</span>
+              <span class="badge ${catCls}">${esc(ev.etiqueta)}</span>
+              <span class="badge">${esc(ev.asistencia)}</span>
+              ${despTxt}
+              ${mBadges.length ? `<span class="badge mail">📧 ${mBadges.join('·')}</span>` : ''}
+            </div>
+            ${ev.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(ev.notas)}</div>` : ''}
+          </div>
+          <button class="icon-btn" onclick="deleteAgenda('${ev.id}')" title="Borrar">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================================
+// BACKLOG
+// ============================================================================
+function renderBacklog() {
+  const fl = document.getElementById('backlogFilters');
+  fl.innerHTML = '';
+  ['Todos', ...OWNERS].forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (fBacklog.owner === o ? ' active' : '');
+    b.textContent = o;
+    b.onclick = () => { fBacklog.owner = o; renderBacklog(); };
+    fl.appendChild(b);
+  });
+  const doneBtn = document.createElement('button');
+  doneBtn.className = 'chip' + (fBacklog.showDone ? ' active' : '');
+  doneBtn.textContent = fBacklog.showDone ? 'Ocultar hechas' : 'Ver hechas';
+  doneBtn.onclick = () => { fBacklog.showDone = !fBacklog.showDone; renderBacklog(); };
+  fl.appendChild(doneBtn);
+
+  const tasks = (state.agenda || []).filter(x => {
+    if (x.tipo !== 'Tarea') return false;
+    if (!fBacklog.showDone && x.estado === 'Hecho') return false;
+    if (fBacklog.owner !== 'Todos' && x.owner !== fBacklog.owner) return false;
+    return true;
+  });
+
+  const list = document.getElementById('backlogList');
+  if (!tasks.length) {
+    list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">Sin tareas pendientes en el Backlog 🎉</div>';
+    return;
+  }
+
+  list.innerHTML = tasks.map(t => {
+    const isDone = t.estado === 'Hecho';
+    return `
+      <div class="card" style="${isDone ? 'opacity:.55' : ''}">
+        <div class="card-row">
+          <div style="flex:1;cursor:pointer" onclick="openTaskModal('${t.id}')">
+            <div class="title" style="${isDone ? 'text-decoration:line-through' : ''}">${esc(t.titulo)}</div>
+            <div class="meta">
+              <span class="badge">👤 ${esc(t.owner)}</span>
+              <span class="badge ${t.etiqueta==='Hija'?'hija':''}">${esc(t.etiqueta)}</span>
+            </div>
+            ${t.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:5px">${esc(t.notas)}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:4px;align-items:center">
+            ${!isDone ? `<button class="btn sm" onclick="promoteTaskToEvent('${t.id}')">📅 Agendar</button>` : ''}
+            <button class="btn sec sm" onclick="toggleTaskDone('${t.id}','${isDone?'Pendiente':'Hecho'}')">${isDone?'↩️':'✓'}</button>
+            <button class="icon-btn" onclick="deleteAgenda('${t.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================================
+// COMPRA
+// ============================================================================
+function renderCompra() {
+  const fl = document.getElementById('shopStoreFilters');
+  fl.innerHTML = STORES.map(s =>
+    `<button class="chip ${fShopStore===s?'active':''}" onclick="fShopStore='${s}';renderCompra()">${s}</button>`
+  ).join('');
+
+  const basicos = (state.compra || []).filter(x => x.esBasico);
+  document.getElementById('basicosChips').innerHTML = basicos.length
+    ? basicos.map(b => {
+        const active = b.comprado === 'NO';
+        return `<button class="chip ${active?'active':''}" onclick="addFromBasico('${escAttr(b.producto)}','${escAttr(b.tienda)}')">${active?'✓ ':'+ '}${esc(b.producto)}</button>`;
+      }).join('')
+    : '<span style="font-size:12px;color:var(--muted)">Pulsa ☆ en cualquier producto para guardarlo como básico.</span>';
+
+  const items = (state.compra || [])
+    .filter(x => x.comprado !== 'BASICO_INACTIVO')
+    .filter(x => fShopStore === 'Todas' || x.tienda === fShopStore)
+    .sort((a, b) => (a.comprado === 'SI' ? 1 : 0) - (b.comprado === 'SI' ? 1 : 0));
+
+  const list = document.getElementById('shopList');
+  if (!items.length) {
+    list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">Lista vacía 🛒</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(it => {
+    const done = it.comprado === 'SI';
+    return `
+      <div class="shop-item ${done ? 'done' : ''}">
+        <div class="check-circle" onclick="toggleShop('${it.id}')">${done ? '✓' : ''}</div>
+        <div style="flex:1" onclick="toggleShop('${it.id}')">
+          <div class="shop-name" style="font-weight:600;font-size:15px">${esc(it.producto)}</div>
+          <div class="meta"><span class="badge">${esc(it.tienda)}</span></div>
+        </div>
+        <button class="icon-btn" onclick="toggleBasico('${it.id}')" title="Marcar como básico">${it.esBasico ? '⭐' : '☆'}</button>
+        <button class="icon-btn" onclick="deleteShop('${it.id}')">🗑️</button>
+      </div>`;
+  }).join('');
+}
+
+function toggleBasicosPanel() { document.getElementById('basicosPanel').classList.toggle('hidden'); }
+
+function addShopManual() {
+  const inp = document.getElementById('shopInput');
+  const prod = inp.value.trim();
+  const tienda = document.getElementById('shopStore').value;
+  if (!prod) return;
+  inp.value = '';
+  addShopOptimistic([{ producto: prod, tienda }]);
+}
+
+function addFromBasico(producto, tienda) {
+  addShopOptimistic([{ producto, tienda }]);
+  toast('Añadido: ' + producto);
+}
+
+function addShopOptimistic(items) {
+  const payloadItems = items.map(it => {
+    const norm = it.producto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const existing = state.compra.find(c => c.producto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() === norm);
+    if (existing) {
+      existing.comprado = 'NO';
+      existing.tienda = it.tienda;
+      return { id: existing.id, producto: existing.producto, tienda: it.tienda };
+    } else {
+      const id = 'co_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      state.compra.push({ id, producto: it.producto, tienda: it.tienda, esBasico: false, comprado: 'NO' });
+      return { id, producto: it.producto, tienda: it.tienda };
+    }
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderCompra();
+  queueOrRun('compraAdd', { items: payloadItems });
+}
+
+function toggleShop(id) {
+  const item = state.compra.find(x => x.id === id);
+  if (!item) return;
+  item.comprado = item.comprado === 'SI' ? 'NO' : 'SI';
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderCompra();
+  queueOrRun('compraToggle', { id: item.id, producto: item.producto, comprado: item.comprado });
+}
+
+function toggleBasico(id) {
+  const item = state.compra.find(x => x.id === id);
+  if (!item) return;
+  item.esBasico = !item.esBasico;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderCompra();
+  queueOrRun('compraToggleBasico', { id: item.id, producto: item.producto, esBasico: item.esBasico });
+}
+
+function clearDoneShop() {
+  state.compra = state.compra.filter(x => {
+    if (x.comprado === 'SI') {
+      if (x.esBasico) { x.comprado = 'BASICO_INACTIVO'; return true; }
+      return false;
+    }
+    return true;
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderCompra();
+  queueOrRun('compraClearDone', {});
+  toast('Comprados limpiados');
+}
+
+function deleteShop(id) {
+  const item = state.compra.find(x => x.id === id);
+  state.compra = state.compra.filter(x => x.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderCompra();
+  queueOrRun('compraDelete', { id, producto: item ? item.producto : '' });
+}
+
+// ============================================================================
+// FICHA HIJA
+// ============================================================================
+function renderFicha() {
+  const box = document.getElementById('fichaFields');
+  box.innerHTML = (state.ficha || []).map((r, idx) => `
+    <div class="field">
+      <input type="text" value="${escAttr(r.clave)}" onchange="state.ficha[${idx}].clave=this.value" style="font-weight:700;border:none;padding:2px 0;font-size:13px;color:#374151" />
+      <input type="text" value="${escAttr(r.valor)}" onchange="state.ficha[${idx}].valor=this.value" placeholder="Sin rellenar..." />
+    </div>
+  `).join('');
+}
+
+function addFichaRow() { state.ficha.push({ clave: 'Nuevo dato', valor: '' }); renderFicha(); }
+
+async function saveFicha() {
+  try {
+    setSyncBadge('Guardando...', 'pending');
+    await apiCall('saveFicha', { rows: state.ficha });
+    setSyncBadge('Sincronizado', 'ok');
+    toast('Ficha guardada');
+  } catch (e) { toast('Error: ' + e.message); }
+}
+
+// ============================================================================
+// MODALES DE EVENTO Y BACKLOG
+// ============================================================================
+function openEventModal(editId = null, prefill = null) {
+  const existing = editId ? state.agenda.find(x => x.id === editId) : null;
+  const src = existing || prefill || {};
+  const rawMail = src.correos || {};
+
+  evForm = {
+    id: existing ? existing.id : '',
+    sourceTaskId: src.sourceTaskId || '',
+    titulo: src.titulo || '',
+    fecha: src.fecha || selectedDay || todayIso(),
+    horaInicio: src.horaInicio || '10:00',
+    duracionMin: (src.duracionMin && Number(src.duracionMin) > 0) ? Number(src.duracionMin) : null,
+    etiqueta: src.etiqueta || 'Casa',
+    asistencia: src.asistencia || 'Los dos',
+    desplazamientoMin: Number(src.desplazamientoMin) || 0,
+    desplazamientoModo: src.desplazamientoModo || 'ninguno',
+    modoDiscreto: src.modoDiscreto !== false,
+    notas: src.notas || '',
+    correos: {
+      gusPersonal: rawMail.gusPersonal !== undefined ? Boolean(rawMail.gusPersonal) : true,
+      gusTrabajo: rawMail.gusTrabajo !== undefined ? Boolean(rawMail.gusTrabajo) : true,
+      lauraPersonal: rawMail.lauraPersonal !== undefined ? Boolean(rawMail.lauraPersonal) : true,
+      lauraTrabajo: rawMail.lauraTrabajo !== undefined ? Boolean(rawMail.lauraTrabajo) : true
+    }
+  };
+
+  document.getElementById('evModalTitle').textContent = existing ? 'Editar evento' : 'Nuevo evento';
+  document.getElementById('evId').value = evForm.id;
+  document.getElementById('evSourceTaskId').value = evForm.sourceTaskId;
+  document.getElementById('evTitulo').value = evForm.titulo;
+  document.getElementById('evFecha').value = evForm.fecha;
+  document.getElementById('evHora').value = evForm.horaInicio;
+  document.getElementById('evDiscreto').checked = evForm.modoDiscreto;
+  document.getElementById('evNotas').value = evForm.notas;
+
+  renderEventFormChips();
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function promoteTaskToEvent(taskId) {
+  const t = state.agenda.find(x => x.id === taskId);
+  if (!t) return;
+  const correos = t.owner === 'Gus'
+    ? { gusPersonal: true, gusTrabajo: true, lauraPersonal: false, lauraTrabajo: false }
+    : t.owner === 'Laura'
+      ? { gusPersonal: false, gusTrabajo: false, lauraPersonal: true, lauraTrabajo: true }
+      : { gusPersonal: true, gusTrabajo: true, lauraPersonal: true, lauraTrabajo: true };
+
+  openEventModal(null, {
+    sourceTaskId: t.id, titulo: t.titulo, etiqueta: t.etiqueta,
+    asistencia: t.owner === 'Gus' ? 'Solo Gus' : (t.owner === 'Laura' ? 'Solo Laura' : 'Los dos'),
+    correos, duracionMin: null, notas: t.notas
+  });
+}
+
+function renderEventFormChips() {
+  const needDur = !evForm.duracionMin;
+  document.getElementById('durBox').classList.toggle('need-input', needDur);
+  document.getElementById('durLabel').textContent = needDur
+    ? '⚠️ ¿Cuánto tiempo dura este evento? (elige una opción)'
+    : '⏱️ Duración seleccionada: ' + evForm.duracionMin + ' min';
+
+  const isCustom = evForm.duracionMin && !DURS.includes(evForm.duracionMin);
+  document.getElementById('durChips').innerHTML =
+    DURS.map(m => `<button type="button" class="chip ${evForm.duracionMin===m?'active':''}" onclick="selectDur(${m})">${m>=60?(m/60)+'h':m+'m'}</button>`).join('') +
+    `<button type="button" class="chip ${isCustom?'active':''}" onclick="openCustomDur()">Otro</button>`;
+
+  document.getElementById('durCustomWrap').classList.toggle('hidden', !isCustom);
+  if (isCustom) document.getElementById('evDurCustom').value = evForm.duracionMin;
+
+  document.getElementById('evCatChips').innerHTML = CATS.map(c =>
+    `<button type="button" class="chip ${evForm.etiqueta===c?'active':''}" onclick="selectEvCat('${c}')">${c}</button>`
+  ).join('');
+
+  document.getElementById('evAsistChips').innerHTML = ASISTS.map(a =>
+    `<button type="button" class="chip ${evForm.asistencia===a?'active':''}" onclick="selectEvAsist('${a}')">${a}</button>`
+  ).join('');
+
+  ['gusPersonal','gusTrabajo','lauraPersonal','lauraTrabajo'].forEach(k => {
+    document.getElementById('m_' + k).classList.toggle('on', Boolean(evForm.correos[k]));
+  });
+
+  document.getElementById('evDespChips').innerHTML = DESPS.map(m =>
+    `<button type="button" class="chip ${evForm.desplazamientoMin===m?'active':''}" onclick="selectDesp(${m})">${m===0?'No':m+' min'}</button>`
+  ).join('');
+  document.getElementById('evDespModoWrap').classList.toggle('hidden', evForm.desplazamientoMin === 0);
+  document.getElementById('dm_ida').classList.toggle('active', evForm.desplazamientoModo === 'ida');
+  document.getElementById('dm_ida_vuelta').classList.toggle('active', evForm.desplazamientoModo === 'ida_vuelta');
+}
+
+function selectDur(m) { evForm.duracionMin = m; renderEventFormChips(); }
+function openCustomDur() { document.getElementById('durCustomWrap').classList.remove('hidden'); document.getElementById('evDurCustom').focus(); }
+function setCustomDur(val) {
+  const n = parseInt(val, 10);
+  evForm.duracionMin = n > 0 ? n : null;
+  document.getElementById('durBox').classList.toggle('need-input', !evForm.duracionMin);
+  document.getElementById('durLabel').textContent = evForm.duracionMin
+    ? '⏱️ Duración seleccionada: ' + evForm.duracionMin + ' min'
+    : '⚠️ ¿Cuánto tiempo dura este evento?';
+}
+function selectEvCat(c) {
+  evForm.etiqueta = c;
+  if (c === 'Hija') {
+    evForm.asistencia = 'Los dos';
+    evForm.correos = { gusPersonal: true, gusTrabajo: true, lauraPersonal: true, lauraTrabajo: true };
+  }
+  renderEventFormChips();
+}
+function selectEvAsist(a) {
+  evForm.asistencia = a;
+  if (a === 'Los dos') presetEmails('all');
+  else if (a === 'Solo Gus') presetEmails('gus');
+  else presetEmails('laura');
+}
+function presetEmails(mode) {
+  if (mode === 'all') evForm.correos = { gusPersonal: true, gusTrabajo: true, lauraPersonal: true, lauraTrabajo: true };
+  if (mode === 'gus') evForm.correos = { gusPersonal: true, gusTrabajo: true, lauraPersonal: false, lauraTrabajo: false };
+  if (mode === 'laura') evForm.correos = { gusPersonal: false, gusTrabajo: false, lauraPersonal: true, lauraTrabajo: true };
+  if (mode === 'personal') evForm.correos = { gusPersonal: true, gusTrabajo: false, lauraPersonal: true, lauraTrabajo: false };
+  renderEventFormChips();
+}
+function toggleMail(k) { evForm.correos[k] = !evForm.correos[k]; renderEventFormChips(); }
+function selectDesp(m) {
+  evForm.desplazamientoMin = m;
+  evForm.desplazamientoModo = m === 0 ? 'ninguno' : (evForm.desplazamientoModo === 'ninguno' ? 'ida_vuelta' : evForm.desplazamientoModo);
+  renderEventFormChips();
+}
+function setDespModo(m) { evForm.desplazamientoModo = m; renderEventFormChips(); }
+
+async function saveEvent() {
+  const titulo = document.getElementById('evTitulo').value.trim();
+  const fecha = document.getElementById('evFecha').value;
+  const horaInicio = document.getElementById('evHora').value;
+  if (!titulo || !fecha || !horaInicio) { toast('Completa título, fecha y hora'); return; }
+  if (!evForm.duracionMin || evForm.duracionMin <= 0) {
+    toast('Elige primero cuánto tiempo dura el evento');
+    document.getElementById('durBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const btn = document.getElementById('evSaveBtn');
+  btn.disabled = true; btn.textContent = 'Enviando convos...';
+  try {
+    await apiCall('saveItem', {
+      id: evForm.id || undefined,
+      sourceTaskId: evForm.sourceTaskId || undefined,
+      tipo: 'Evento',
+      titulo,
+      owner: evForm.asistencia === 'Solo Gus' ? 'Gus' : (evForm.asistencia === 'Solo Laura' ? 'Laura' : 'Ambos'),
+      asistencia: evForm.asistencia,
+      etiqueta: evForm.etiqueta,
+      fecha, horaInicio,
+      duracionMin: evForm.duracionMin,
+      desplazamientoMin: evForm.desplazamientoMin,
+      desplazamientoModo: evForm.desplazamientoModo,
+      correos: evForm.correos,
+      modoDiscreto: document.getElementById('evDiscreto').checked,
+      estado: 'Pendiente',
+      notas: document.getElementById('evNotas').value.trim()
+    });
+    selectedDay = fecha;
+    closeModal('eventModal');
+    renderAll();
+    const anyMail = Object.values(evForm.correos).some(Boolean);
+    toast(anyMail ? '✅ Evento guardado y convocatorias enviadas' : '✅ Evento guardado (sin convocatorias)');
+  } catch (e) {
+    toast('Error: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Guardar y enviar convos';
+  }
+}
+
+function openTaskModal(editId = null) {
+  const existing = editId ? state.agenda.find(x => x.id === editId) : null;
+  tkForm = {
+    id: existing ? existing.id : '',
+    owner: existing ? existing.owner : 'Ambos',
+    etiqueta: existing ? existing.etiqueta : 'Casa'
+  };
+  document.getElementById('tkModalTitle').textContent = existing ? 'Editar tarea' : 'Nueva tarea (Backlog)';
+  document.getElementById('tkId').value = tkForm.id;
+  document.getElementById('tkTitulo').value = existing ? existing.titulo : '';
+  document.getElementById('tkNotas').value = existing ? existing.notas : '';
+  renderTaskChips();
+  document.getElementById('taskModal').classList.remove('hidden');
+}
+
+function renderTaskChips() {
+  document.getElementById('tkOwnerChips').innerHTML = OWNERS.map(o =>
+    `<button type="button" class="chip ${tkForm.owner===o?'active':''}" onclick="tkForm.owner='${o}';renderTaskChips()">${o}</button>`
+  ).join('');
+  document.getElementById('tkCatChips').innerHTML = CATS.map(c =>
+    `<button type="button" class="chip ${tkForm.etiqueta===c?'active':''}" onclick="tkForm.etiqueta='${c}';renderTaskChips()">${c}</button>`
+  ).join('');
+}
+
+async function saveTask() {
+  const titulo = document.getElementById('tkTitulo').value.trim();
+  if (!titulo) { toast('Escribe la tarea'); return; }
+  try {
+    setSyncBadge('Guardando...', 'pending');
+    await apiCall('saveItem', {
+      id: tkForm.id || undefined, tipo: 'Tarea', titulo,
+      owner: tkForm.owner, etiqueta: tkForm.etiqueta,
+      estado: 'Pendiente', notas: document.getElementById('tkNotas').value.trim()
+    });
+    closeModal('taskModal');
+    setSyncBadge('Sincronizado', 'ok');
+    renderAll();
+    toast(tkForm.id ? '📌 Tarea actualizada' : '📌 Añadida al Backlog');
+  } catch (e) { toast('Error: ' + e.message); }
+}
+
+async function toggleTaskDone(id, estado) {
+  const item = state.agenda.find(x => x.id === id);
+  if (item) item.estado = estado;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderBacklog();
+  await queueOrRun('toggleTask', { id, estado });
+}
+
+async function deleteAgenda(id) {
+  if (!confirm('¿Borrar este registro? Si es evento, también se cancelarán sus convocatorias (y desplazamientos).')) return;
+  try {
+    setSyncBadge('Borrando...', 'pending');
+    await apiCall('deleteItem', { id });
+    setSyncBadge('Sincronizado', 'ok');
+    renderAll();
+    toast('Eliminado');
+  } catch (e) { toast('Error: ' + e.message); }
+}
+
+// ============================================================================
+// AJUSTES Y ARRANQUE
+// ============================================================================
+function openSetupModal() {
+  const { url, pin } = getCreds();
+  document.getElementById('cfgUrl').value = url;
+  document.getElementById('cfgPin').value = pin;
+  document.getElementById('setupModal').classList.remove('hidden');
+}
+
+function saveConnection() {
+  const url = document.getElementById('cfgUrl').value.trim();
+  const pin = document.getElementById('cfgPin').value.trim();
+  if (!url || !pin) { toast('Introduce URL y PIN'); return; }
+  localStorage.setItem('casa_api_url', url);
+  localStorage.setItem('casa_api_pin', pin);
+  closeModal('setupModal');
+  loadAll(true);
+}
+
+async function forceAppUpdate() {
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.map(k => caches.delete(k)));
+  }
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r => r.unregister()));
+  }
+  location.reload(true);
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escAttr(s) { return esc(s); }
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+const tabParam = new URLSearchParams(location.search).get('tab');
+const tabIdx = { agenda: 0, backlog: 1, compra: 2, hija: 3 };
+if (tabParam && tabIdx[tabParam] !== undefined) {
+  switchTab(tabParam, document.querySelectorAll('nav.bottom button')[tabIdx[tabParam]]);
+} else {
+  renderAll();
+}
+loadAll(false);
+</script>
+</body>
+</html>
