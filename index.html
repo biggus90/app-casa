@@ -62,6 +62,12 @@
     .badge.ocio { background: #e0e7ff; color: #3730a3; }
     .badge.desp { background: #fef3c7; color: #92400e; }
     .badge.mail { background: #dbeafe; color: #1e40af; }
+    .badge.curso { background: #dcfce7; color: #166534; }
+    .loc-link {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
+      font-size: 12px; font-weight: 600; color: var(--primary); text-decoration: none;
+      background: var(--primary-soft); padding: 4px 9px; border-radius: 8px;
+    }
 
     .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
@@ -136,6 +142,8 @@
     .field input[type=text], .field input[type=date], .field input[type=time], .field input[type=number], .field input[type=password], .field textarea, .field select {
       width: 100%; font-size: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
     }
+    .loc-input-row { display: flex; gap: 6px; align-items: stretch; }
+    .loc-input-row input { flex: 1; min-width: 0; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .mail-btn {
@@ -145,6 +153,10 @@
     .mail-btn.on { border-color: var(--primary); background: var(--primary-soft); color: #1e40af; }
     .dur-box { padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); }
     .dur-box.need-input { border-color: var(--warn); background: var(--warn-soft); }
+    .backlog-link-box {
+      padding: 10px 12px; border-radius: 10px; background: #f3f4f6;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
     .toast {
       position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       background: #111827; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px;
@@ -251,6 +263,14 @@
       <div class="field"><label>Hora inicio</label><input id="evHora" type="time" /></div>
     </div>
 
+    <div class="field">
+      <label>📍 Ubicación (dirección o enlace de Google Maps — opcional)</label>
+      <div class="loc-input-row">
+        <input id="evUbicacion" type="text" placeholder="Ej: C/ Alcalá 200 o enlace de Maps" />
+        <button type="button" class="btn sec sm" onclick="openMapsPreview()" title="Abrir en Google Maps">🗺️ Maps</button>
+      </div>
+    </div>
+
     <div class="field dur-box" id="durBox">
       <label id="durLabel">⏱️ ¿Cuánto tiempo dura? (obligatorio)</label>
       <div class="chips" id="durChips"></div>
@@ -300,7 +320,17 @@
 
     <div class="field">
       <label>Notas (solo visibles en correos personales)</label>
-      <textarea id="evNotas" rows="2" placeholder="Dirección, llevar cartilla..."></textarea>
+      <textarea id="evNotas" rows="2" placeholder="Llevar cartilla, código portal..."></textarea>
+    </div>
+
+    <div id="evCloseTaskWrap" class="backlog-link-box hidden">
+      <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="evCloseSourceTask" style="width:18px;height:18px" />
+        Marcar tarea del Backlog como hecha al guardar
+      </label>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;padding-left:26px">
+        Si lo dejas sin marcar, la tarea seguirá en el Backlog marcada como "En curso".
+      </div>
     </div>
 
     <div class="row2">
@@ -341,7 +371,7 @@
 <!-- MODAL AJUSTES -->
 <div id="setupModal" class="modal-bg hidden" onclick="if(event.target===this && getCreds().url) closeModal('setupModal')">
   <div class="modal">
-    <h2>⚙️ Ajustes <span style="font-size:12px;color:var(--muted);font-weight:500">v1.0</span></h2>
+    <h2>⚙️ Ajustes <span style="font-size:12px;color:var(--muted);font-weight:500">v1.1</span></h2>
     <p style="font-size:13px;color:var(--muted);margin-top:0">
       Estos datos se guardan solo en este teléfono (nunca en GitHub).
     </p>
@@ -400,6 +430,27 @@ let tkForm = { id: '', owner: 'Ambos', etiqueta: 'Casa' };
 function todayIso() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatShortDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = String(iso).split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  return dias[dt.getDay()] + ' ' + String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0');
+}
+
+function buildMapsUrl(ubicacion) {
+  const u = String(ubicacion || '').trim();
+  if (!u) return '';
+  if (/^https?:\/\//i.test(u)) return u;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u);
+}
+
+function openMapsPreview() {
+  const val = document.getElementById('evUbicacion').value.trim();
+  if (!val) { toast('Escribe primero una dirección o lugar'); return; }
+  window.open(buildMapsUrl(val), '_blank', 'noopener');
 }
 
 function toast(msg) {
@@ -594,6 +645,9 @@ function renderAgenda() {
     if (ev.correos?.lauraTrabajo) mBadges.push('LT');
     const catCls = ev.etiqueta === 'Hija' ? 'hija' : (ev.etiqueta === 'Médico' ? 'medico' : 'ocio');
     const despTxt = ev.desplazamientoMin > 0 ? `<span class="badge desp">🚗 ${ev.desplazamientoMin}m (${ev.desplazamientoModo==='ida_vuelta'?'I/V':'Ida'})</span>` : '';
+    const locHtml = ev.ubicacion
+      ? `<div><a class="loc-link" href="${escAttr(buildMapsUrl(ev.ubicacion))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📍 ${/^https?:\/\//i.test(ev.ubicacion) ? 'Abrir en Google Maps' : esc(ev.ubicacion)}</a></div>`
+      : '';
     return `
       <div class="card">
         <div class="card-row">
@@ -607,6 +661,7 @@ function renderAgenda() {
               ${despTxt}
               ${mBadges.length ? `<span class="badge mail">📧 ${mBadges.join('·')}</span>` : ''}
             </div>
+            ${locHtml}
             ${ev.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(ev.notas)}</div>` : ''}
           </div>
           <button class="icon-btn" onclick="deleteAgenda('${ev.id}')" title="Borrar">🗑️</button>
@@ -634,6 +689,7 @@ function renderBacklog() {
   doneBtn.onclick = () => { fBacklog.showDone = !fBacklog.showDone; renderBacklog(); };
   fl.appendChild(doneBtn);
 
+  const today = todayIso();
   const tasks = (state.agenda || []).filter(x => {
     if (x.tipo !== 'Tarea') return false;
     if (!fBacklog.showDone && x.estado === 'Hecho') return false;
@@ -649,6 +705,20 @@ function renderBacklog() {
 
   list.innerHTML = tasks.map(t => {
     const isDone = t.estado === 'Hecho';
+    const linkedEvents = (state.agenda || [])
+      .filter(x => x.tipo === 'Evento' && x.estado !== 'Cancelado' && x.tareaOrigenId === t.id)
+      .sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
+    const upcoming = linkedEvents.filter(x => x.fecha >= today);
+
+    let linkedBadge = '';
+    if (!isDone && upcoming.length > 0) {
+      linkedBadge = upcoming.length === 1
+        ? `<span class="badge curso">📅 En curso · ${formatShortDate(upcoming[0].fecha)} ${upcoming[0].horaInicio}</span>`
+        : `<span class="badge curso">📅 En curso · ${upcoming.length} bloques (próx. ${formatShortDate(upcoming[0].fecha)})</span>`;
+    } else if (!isDone && linkedEvents.length > 0) {
+      linkedBadge = `<span class="badge">📅 ${linkedEvents.length} sesión(es) previa(s)</span>`;
+    }
+
     return `
       <div class="card" style="${isDone ? 'opacity:.55' : ''}">
         <div class="card-row">
@@ -657,6 +727,7 @@ function renderBacklog() {
             <div class="meta">
               <span class="badge">👤 ${esc(t.owner)}</span>
               <span class="badge ${t.etiqueta==='Hija'?'hija':''}">${esc(t.etiqueta)}</span>
+              ${linkedBadge}
             </div>
             ${t.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:5px">${esc(t.notas)}</div>` : ''}
           </div>
@@ -822,10 +893,11 @@ function openEventModal(editId = null, prefill = null) {
 
   evForm = {
     id: existing ? existing.id : '',
-    sourceTaskId: src.sourceTaskId || '',
+    sourceTaskId: src.tareaOrigenId || src.sourceTaskId || '',
     titulo: src.titulo || '',
     fecha: src.fecha || selectedDay || todayIso(),
     horaInicio: src.horaInicio || '10:00',
+    ubicacion: src.ubicacion || '',
     duracionMin: (src.duracionMin && Number(src.duracionMin) > 0) ? Number(src.duracionMin) : null,
     etiqueta: src.etiqueta || 'Casa',
     asistencia: src.asistencia || 'Los dos',
@@ -847,8 +919,14 @@ function openEventModal(editId = null, prefill = null) {
   document.getElementById('evTitulo').value = evForm.titulo;
   document.getElementById('evFecha').value = evForm.fecha;
   document.getElementById('evHora').value = evForm.horaInicio;
+  document.getElementById('evUbicacion').value = evForm.ubicacion;
   document.getElementById('evDiscreto').checked = evForm.modoDiscreto;
   document.getElementById('evNotas').value = evForm.notas;
+
+  // Mostrar casilla de cerrar tarea solo al agendar desde el Backlog (nuevo evento)
+  const fromBacklog = !existing && Boolean(evForm.sourceTaskId);
+  document.getElementById('evCloseTaskWrap').classList.toggle('hidden', !fromBacklog);
+  document.getElementById('evCloseSourceTask').checked = false;
 
   renderEventFormChips();
   document.getElementById('eventModal').classList.remove('hidden');
@@ -864,7 +942,7 @@ function promoteTaskToEvent(taskId) {
       : { gusPersonal: true, gusTrabajo: true, lauraPersonal: true, lauraTrabajo: true };
 
   openEventModal(null, {
-    sourceTaskId: t.id, titulo: t.titulo, etiqueta: t.etiqueta,
+    tareaOrigenId: t.id, titulo: t.titulo, etiqueta: t.etiqueta,
     asistencia: t.owner === 'Gus' ? 'Solo Gus' : (t.owner === 'Laura' ? 'Solo Laura' : 'Los dos'),
     correos, duracionMin: null, notas: t.notas
   });
@@ -955,18 +1033,21 @@ async function saveEvent() {
     return;
   }
 
+  const closeSourceTask = !evForm.id && Boolean(evForm.sourceTaskId) && document.getElementById('evCloseSourceTask').checked;
   const btn = document.getElementById('evSaveBtn');
   btn.disabled = true; btn.textContent = 'Enviando convos...';
   try {
     await apiCall('saveItem', {
       id: evForm.id || undefined,
-      sourceTaskId: evForm.sourceTaskId || undefined,
+      tareaOrigenId: evForm.sourceTaskId || '',
+      closeSourceTask: closeSourceTask,
       tipo: 'Evento',
       titulo,
       owner: evForm.asistencia === 'Solo Gus' ? 'Gus' : (evForm.asistencia === 'Solo Laura' ? 'Laura' : 'Ambos'),
       asistencia: evForm.asistencia,
       etiqueta: evForm.etiqueta,
       fecha, horaInicio,
+      ubicacion: document.getElementById('evUbicacion').value.trim(),
       duracionMin: evForm.duracionMin,
       desplazamientoMin: evForm.desplazamientoMin,
       desplazamientoModo: evForm.desplazamientoModo,
