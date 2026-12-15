@@ -3,174 +3,363 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#f5f5f7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Casa" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Casa Gus & Laura</title>
+  <title>Casa</title>
   <style>
     :root {
-      --bg: #f4f6f9; --card: #ffffff; --text: #111827; --muted: #6b7280;
-      --primary: #2563eb; --primary-soft: #dbeafe; --danger: #dc2626;
-      --ok: #16a34a; --warn: #d97706; --warn-soft: #fef3c7; --border: #e5e7eb;
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --text-sec: #6e6e73;
+      --text-ter: #8e8e93;
+      --primary: #007aff;
+      --primary-soft: rgba(0, 122, 255, 0.1);
+      --danger: #ff3b30;
+      --danger-soft: rgba(255, 59, 48, 0.1);
+      --ok: #34c759;
+      --ok-soft: rgba(52, 199, 89, 0.12);
+      --warn: #ff9500;
+      --warn-soft: rgba(255, 149, 0, 0.12);
+      --border: #e5e5ea;
+      --divider: #efeff4;
+      --seg-bg: rgba(118, 118, 128, 0.12);
+      --cat-hija: #e11d48;
+      --cat-medico: #dc2626;
+      --cat-ocio: #5856d6;
+      --cat-casa: #007aff;
+      --cat-gestiones: #d97706;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text);
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
+
+    .ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .ico svg { width: 100%; height: 100%; display: block; }
+
+    /* HEADER */
     header {
-      position: sticky; top: 0; z-index: 20; background: var(--card);
-      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245, 245, 247, 0.86);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 12px 16px;
       padding-top: calc(12px + env(safe-area-inset-top));
       display: flex; align-items: center; justify-content: space-between;
     }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .sync-dot { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #e5e7eb; color: #374151; font-weight: 600; }
-    .sync-dot.ok { background: #dcfce7; color: #166534; }
-    .sync-dot.pending { background: #fef3c7; color: #92400e; }
-    .icon-btn { border: none; background: transparent; font-size: 20px; padding: 6px; cursor: pointer; border-radius: 8px; }
-    main { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
+    header h1 {
+      margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: var(--text-sec);
+      background: var(--card); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 99px;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-ter); }
+    .sync-pill.ok .sync-dot { background: var(--ok); }
+    .sync-pill.pending .sync-dot { background: var(--warn); }
+
+    .header-actions { display: flex; align-items: center; gap: 4px; }
+    .icon-btn {
+      border: none; background: transparent; color: var(--text-sec);
+      width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:active { background: rgba(0,0,0,0.06); color: var(--text); }
+    .icon-btn.danger-ico:active { background: var(--danger-soft); color: var(--danger); }
+
+    main { max-width: 680px; margin: 0 auto; padding: 14px 16px; }
     .hidden { display: none !important; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    /* SEGMENTED CONTROL */
+    .seg {
+      display: flex; background: var(--seg-bg);
+      border-radius: 10px; padding: 2px; margin-bottom: 12px;
+    }
+    .seg button {
+      flex: 1; border: none; background: transparent; padding: 7px 10px;
+      border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--text-sec);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .seg button.active {
+      background: var(--card); color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+    }
+
+    /* CHIPS */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 6px 11px; border-radius: 99px; font-size: 13px; font-weight: 500; cursor: pointer;
+      padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.15s;
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .seg { display: flex; background: #e5e7eb; border-radius: 10px; padding: 3px; margin-bottom: 12px; }
-    .seg button {
-      flex: 1; border: none; background: transparent; padding: 7px; border-radius: 8px;
-      font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+    .chip.active {
+      background: var(--text); color: #fff; border-color: var(--text);
     }
-    .seg button.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .chip-dot { width: 7px; height: 7px; border-radius: 50%; }
 
+    /* CARDS */
     .card {
-      background: var(--card); border-radius: 14px; padding: 12px 14px;
-      margin-bottom: 10px; border: 1px solid var(--border);
-      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+      background: var(--card); border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 10px; border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    .card.event-card {
+      position: relative; padding-left: 18px; overflow: hidden;
+    }
+    .card.event-card::before {
+      content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+      width: 3.5px; border-radius: 0 4px 4px 0; background: var(--accent, var(--cat-casa));
     }
     .card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .title { font-weight: 650; font-size: 15px; margin: 0 0 4px; }
-    .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600; background: #f3f4f6; color: #374151; }
-    .badge.hija { background: #fce7f3; color: #9d174d; }
-    .badge.medico { background: #fee2e2; color: #991b1b; }
-    .badge.ocio { background: #e0e7ff; color: #3730a3; }
-    .badge.desp { background: #fef3c7; color: #92400e; }
-    .badge.mail { background: #dbeafe; color: #1e40af; }
-    .badge.curso { background: #dcfce7; color: #166534; }
+    .title {
+      font-weight: 600; font-size: 15px; letter-spacing: -0.2px;
+      margin: 0 0 6px; line-height: 1.3; color: var(--text);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .ev-time { color: var(--text-sec); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .meta {
+      font-size: 12.5px; color: var(--text-sec);
+      display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+    }
+    .meta-item { display: inline-flex; align-items: center; gap: 4px; }
+    .pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 99px;
+      font-weight: 600; background: var(--bg); color: var(--text-sec);
+      border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill.curso { background: var(--ok-soft); color: #1b7f36; border-color: transparent; }
+    .pill.rec { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
     .loc-link {
-      display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
-      font-size: 12px; font-weight: 600; color: var(--primary); text-decoration: none;
-      background: var(--primary-soft); padding: 4px 9px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+      font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none;
+      background: var(--primary-soft); padding: 4px 10px; border-radius: 8px;
+    }
+    .notes-txt { font-size: 12.5px; color: var(--text-sec); margin-top: 7px; line-height: 1.4; }
+    .empty-card {
+      text-align: center; color: var(--text-ter); font-size: 13.5px; padding: 26px 16px;
     }
 
-    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+    /* CALENDAR */
+    .cal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; font-weight: 650; font-size: 15px; letter-spacing: -0.2px;
+    }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-    .cal-dow { font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
-    .cal-day {
-      padding: 8px 2px; border-radius: 10px; cursor: pointer; font-size: 13px;
-      position: relative; min-height: 40px; display: flex; flex-direction: column; align-items: center;
+    .cal-dow {
+      font-size: 11px; color: var(--text-ter); font-weight: 600;
+      padding-bottom: 6px; text-transform: uppercase;
     }
-    .cal-day.today { border: 1.5px solid var(--primary); font-weight: 700; }
-    .cal-day.selected { background: var(--primary); color: #fff; }
-    .cal-dots { display: flex; gap: 2px; margin-top: 3px; }
-    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
-    .cal-day.selected .cal-dot { background: #fff; }
-    .cal-dot.hija { background: #db2777; }
+    .cal-day {
+      padding: 6px 2px; border-radius: 10px; cursor: pointer; font-size: 14px;
+      font-variant-numeric: tabular-nums; min-height: 42px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: background 0.12s;
+    }
+    .cal-day.today { color: var(--primary); font-weight: 700; background: var(--primary-soft); }
+    .cal-day.selected { background: var(--primary); color: #fff; font-weight: 650; }
+    .cal-dots { display: flex; gap: 3px; margin-top: 3px; height: 5px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cat-casa); }
+    .cal-day.selected .cal-dot { background: rgba(255, 255, 255, 0.85); }
 
-    .add-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+    /* BUTTONS */
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 15px; font-weight: 600;
+      font-size: 14px; cursor: pointer; background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.78; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.sec { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn.danger { background: var(--danger-soft); color: var(--danger); }
+    .btn.danger-solid { background: var(--danger); color: #fff; }
+    .btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+
+    /* BACKLOG */
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .task-row { display: flex; align-items: flex-start; gap: 11px; }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid #c7c7cc;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      cursor: pointer; background: transparent; color: #fff; transition: all 0.15s;
+      margin-top: 1px;
+    }
+    .check-circle.checked { background: var(--ok); border-color: var(--ok); }
+
+    /* COMPRA — Lista continua estilo Apple Recordatorios */
+    .add-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .add-bar input, .add-bar select {
-      font-size: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+      font-size: 16px; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 11px; background: var(--card); color: var(--text);
     }
     .add-bar input { flex: 1; min-width: 0; }
-    .btn {
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
-      font-size: 14px; cursor: pointer; background: var(--primary); color: #fff;
-    }
-    .btn.sec { background: #e5e7eb; color: var(--text); }
-    .btn.danger { background: #fee2e2; color: var(--danger); }
-    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .shop-item {
-      display: flex; align-items: center; gap: 10px; padding: 11px 12px;
-      background: var(--card); border-radius: 12px; margin-bottom: 7px; border: 1px solid var(--border);
-    }
-    .shop-item.done { opacity: .55; }
-    .shop-item.done .shop-name { text-decoration: line-through; }
-    .check-circle {
-      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #9ca3af;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;
-    }
-    .shop-item.done .check-circle { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .add-bar input:focus, .add-bar select:focus { outline: none; border-color: var(--primary); }
 
+    .grouped-list {
+      background: var(--card); border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+    .shop-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .shop-item:last-child { border-bottom: none; }
+    .shop-item.done .shop-name { text-decoration: line-through; color: var(--text-ter); }
+    .shop-name { font-weight: 550; font-size: 15px; line-height: 1.25; }
+    .shop-store { font-size: 12px; color: var(--text-ter); margin-top: 2px; }
+    .star-on { color: #f59e0b; }
+
+    /* FICHA HIJA */
+    .ficha-row {
+      padding: 10px 0; border-bottom: 1px solid var(--divider);
+    }
+    .ficha-row:last-child { border-bottom: none; }
+    .ficha-key {
+      width: 100%; border: none; background: transparent; padding: 0 0 4px;
+      font-size: 12px; font-weight: 600; color: var(--text-sec);
+    }
+    .ficha-val {
+      width: 100%; font-size: 16px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text);
+    }
+    .ficha-val:focus { outline: none; background: var(--card); border-color: var(--primary); }
+
+    /* BOTTOM NAV */
     nav.bottom {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
-      background: var(--card); border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
       display: grid; grid-template-columns: repeat(4, 1fr);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-top: 6px;
+      padding-bottom: calc(6px + env(safe-area-inset-bottom));
     }
     nav.bottom button {
-      border: none; background: transparent; padding: 9px 4px; font-size: 11px;
-      color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      border: none; background: transparent; padding: 4px;
+      font-size: 10.5px; font-weight: 500; color: var(--text-ter);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    nav.bottom button.active { color: var(--primary); font-weight: 700; }
-    nav.bottom button span.ico { font-size: 20px; }
+    nav.bottom button.active { color: var(--primary); font-weight: 600; }
 
+    /* FAB */
     .fab {
-      position: fixed; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom));
-      z-index: 30; width: 56px; height: 56px; border-radius: 50%; border: none;
-      background: var(--primary); color: #fff; font-size: 28px;
-      box-shadow: 0 6px 16px rgba(37,99,235,.35); cursor: pointer;
+      position: fixed; right: 18px; bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: none;
+      background: var(--primary); color: #fff;
+      box-shadow: 0 6px 20px rgba(0, 122, 255, 0.35); cursor: pointer;
       display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s;
     }
+    .fab:active { transform: scale(0.94); }
 
+    /* MODALS (iOS Bottom Sheet) */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.48); z-index: 50;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42); z-index: 50;
       display: flex; align-items: flex-end; justify-content: center;
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
     }
     .modal {
       background: var(--card); width: 100%; max-width: 640px; max-height: 92vh;
-      overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      overflow-y: auto; border-radius: 22px 22px 0 0;
+      padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
     }
-    .modal h2 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
-    .field { margin-bottom: 13px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
-    .field input[type=text], .field input[type=date], .field input[type=time], .field input[type=number], .field input[type=password], .field textarea, .field select {
-      width: 100%; font-size: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    .sheet-handle {
+      width: 36px; height: 4px; border-radius: 99px; background: #d1d1d6;
+      margin: 0 auto 12px;
     }
-    .loc-input-row { display: flex; gap: 6px; align-items: stretch; }
+    .modal h2 {
+      margin: 0 0 14px; font-size: 18px; font-weight: 700; letter-spacing: -0.3px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+    .field input[type=text], .field input[type=date], .field input[type=time],
+    .field input[type=number], .field input[type=password], .field textarea, .field select {
+      width: 100%; font-size: 16px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text);
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none; background: var(--card); border-color: var(--primary);
+    }
+    .loc-input-row { display: flex; gap: 8px; align-items: stretch; }
     .loc-input-row input { flex: 1; min-width: 0; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .mail-btn {
-      border: 1.5px solid var(--border); background: #fff; padding: 10px 8px; border-radius: 10px;
-      font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-sec);
+      padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.15s;
     }
-    .mail-btn.on { border-color: var(--primary); background: var(--primary-soft); color: #1e40af; }
-    .dur-box { padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); }
+    .mail-btn.on {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+    }
+    .dur-box { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); }
     .dur-box.need-input { border-color: var(--warn); background: var(--warn-soft); }
-    .backlog-link-box {
-      padding: 10px 12px; border-radius: 10px; background: #f3f4f6;
-      border: 1px solid var(--border); margin-bottom: 12px;
+    .info-box {
+      padding: 12px; border-radius: 12px; background: var(--bg);
+      border: 1px solid var(--border); margin-bottom: 14px;
     }
+    .info-box.accent { background: var(--primary-soft); border-color: rgba(0, 122, 255, 0.25); }
+    .check-label {
+      display: flex; align-items: center; gap: 9px; margin: 0;
+      font-weight: 550; font-size: 13.5px; color: var(--text); cursor: pointer;
+    }
+    .check-label input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .stack-btns { display: flex; flex-direction: column; gap: 8px; }
+
     .toast {
       position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-      background: #111827; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px;
-      z-index: 80; box-shadow: 0 4px 12px rgba(0,0,0,.25); max-width: 90%; text-align: center;
+      background: rgba(28, 28, 30, 0.94); color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 500; z-index: 80;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); max-width: 90%; text-align: center;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>🏡 Casa <span id="syncStatus" class="sync-dot">Cargando...</span></h1>
-  <div>
-    <button class="icon-btn" onclick="loadAll(true)" title="Refrescar">🔄</button>
-    <button class="icon-btn" onclick="openSetupModal()" title="Ajustes">⚙️</button>
+  <h1>
+    Casa
+    <span id="syncPill" class="sync-pill"><span class="sync-dot"></span><span id="syncStatus">Cargando</span></span>
+  </h1>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="loadAll(true)" title="Refrescar" id="btnRefresh"></button>
+    <button class="icon-btn" onclick="openSetupModal()" title="Ajustes" id="btnSettings"></button>
   </div>
 </header>
 
@@ -184,9 +373,9 @@
     <div class="chips" id="agendaFilters"></div>
     <div id="calendarCard" class="card">
       <div class="cal-head">
-        <button class="btn sec sm" onclick="shiftMonth(-1)">◀</button>
+        <button class="icon-btn" onclick="shiftMonth(-1)" id="btnPrevM"></button>
         <span id="calMonthLabel"></span>
-        <button class="btn sec sm" onclick="shiftMonth(1)">▶</button>
+        <button class="icon-btn" onclick="shiftMonth(1)" id="btnNextM"></button>
       </div>
       <div class="cal-grid" id="calGrid"></div>
     </div>
@@ -195,9 +384,9 @@
 
   <!-- BACKLOG -->
   <section id="tab-backlog" class="hidden">
-    <div class="card-row" style="margin-bottom:10px;align-items:center">
-      <strong>Backlog de tareas</strong>
-      <button class="btn sm" onclick="openTaskModal()">+ Nueva tarea</button>
+    <div class="section-head">
+      <h2>Backlog</h2>
+      <button class="btn sm" onclick="openTaskModal()" id="btnNewTask">Nueva tarea</button>
     </div>
     <div class="chips" id="backlogFilters"></div>
     <div id="backlogList"></div>
@@ -210,16 +399,16 @@
       <select id="shopStore">
         <option>Súper</option><option>Farmacia</option><option>Bebé</option><option>Amazon</option><option>Otros</option>
       </select>
-      <button class="btn" onclick="addShopManual()">+</button>
+      <button class="btn" onclick="addShopManual()" id="btnAddShop"></button>
     </div>
     <div class="chips" id="shopStoreFilters"></div>
-    <div class="card-row" style="margin-bottom:10px;align-items:center">
-      <button class="btn sec sm" onclick="toggleBasicosPanel()">⭐ Básicos de siempre</button>
-      <button class="btn danger sm" onclick="clearDoneShop()">🧹 Limpiar comprados</button>
+    <div class="card-row" style="margin-bottom:12px;align-items:center">
+      <button class="btn sec sm" onclick="toggleBasicosPanel()" id="btnBasicosToggle"></button>
+      <button class="btn danger sm" onclick="clearDoneShop()" id="btnClearShop"></button>
     </div>
     <div id="basicosPanel" class="card hidden">
-      <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#374151">Pulsa para añadir a la lista activa:</div>
-      <div class="chips" id="basicosChips"></div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text-sec)">Pulsa para añadir a la lista activa:</div>
+      <div class="chips" id="basicosChips" style="margin-bottom:0"></div>
     </div>
     <div id="shopList"></div>
   </section>
@@ -227,35 +416,45 @@
   <!-- FICHA HIJA -->
   <section id="tab-hija" class="hidden">
     <div class="card">
-      <div class="card-row" style="margin-bottom:10px;align-items:center">
-        <strong>👶 Ficha rápida de nuestra hija</strong>
+      <div class="section-head" style="margin-bottom:6px">
+        <h2>Ficha rápida</h2>
         <button class="btn sm" onclick="saveFicha()">Guardar</button>
       </div>
       <div id="fichaFields"></div>
-      <button class="btn sec sm" style="margin-top:8px" onclick="addFichaRow()">+ Añadir campo</button>
+      <button class="btn sec sm" style="margin-top:12px" onclick="addFichaRow()" id="btnAddFicha">Añadir campo</button>
     </div>
   </section>
 </main>
 
-<button class="fab" onclick="smartFab()" title="Añadir">+</button>
+<button class="fab" onclick="smartFab()" title="Añadir" id="fabBtn"></button>
 
 <nav class="bottom">
-  <button class="active" onclick="switchTab('agenda', this)"><span class="ico">📅</span>Agenda</button>
-  <button onclick="switchTab('backlog', this)"><span class="ico">📌</span>Backlog</button>
-  <button onclick="switchTab('compra', this)"><span class="ico">🛒</span>Compra</button>
-  <button onclick="switchTab('hija', this)"><span class="ico">👶</span>Hija</button>
+  <button class="active" onclick="switchTab('agenda', this)" id="nav-agenda"></button>
+  <button onclick="switchTab('backlog', this)" id="nav-backlog"></button>
+  <button onclick="switchTab('compra', this)" id="nav-compra"></button>
+  <button onclick="switchTab('hija', this)" id="nav-hija"></button>
 </nav>
 
 <!-- MODAL EVENTO -->
 <div id="eventModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('eventModal')">
   <div class="modal">
-    <h2><span id="evModalTitle">Nuevo evento</span> <button class="icon-btn" onclick="closeModal('eventModal')">✕</button></h2>
+    <div class="sheet-handle"></div>
+    <h2><span id="evModalTitle">Nuevo evento</span> <button class="icon-btn" onclick="closeModal('eventModal')" id="closeEvBtn"></button></h2>
     <input type="hidden" id="evId" />
     <input type="hidden" id="evSourceTaskId" />
 
+    <!-- Selector de alcance al editar evento repetitivo -->
+    <div id="evEditScopeWrap" class="info-box accent hidden">
+      <div id="evEditScopeLabel" style="font-size:12px;font-weight:600;color:var(--primary);margin-bottom:8px"></div>
+      <div class="seg" style="margin-bottom:0;background:rgba(255,255,255,0.75)">
+        <button type="button" id="sc_single" onclick="setEditScope('single')">Solo este día</button>
+        <button type="button" id="sc_series" onclick="setEditScope('following')">Este y siguientes</button>
+      </div>
+    </div>
+
     <div class="field">
-      <label>Título del evento</label>
-      <input id="evTitulo" type="text" placeholder="Ej: Pediatra revisión / Cena amigos" />
+      <label>Título</label>
+      <input id="evTitulo" type="text" placeholder="Ej: Pediatra revisión / Limpieza casa" />
     </div>
 
     <div class="row2">
@@ -264,34 +463,49 @@
     </div>
 
     <div class="field">
-      <label>📍 Ubicación (dirección o enlace de Google Maps — opcional)</label>
+      <label>Ubicación (dirección o enlace de Google Maps — opcional)</label>
       <div class="loc-input-row">
         <input id="evUbicacion" type="text" placeholder="Ej: C/ Alcalá 200 o enlace de Maps" />
-        <button type="button" class="btn sec sm" onclick="openMapsPreview()" title="Abrir en Google Maps">🗺️ Maps</button>
+        <button type="button" class="btn sec sm" onclick="openMapsPreview()" id="btnMapsPreview">Maps</button>
       </div>
     </div>
 
     <div class="field dur-box" id="durBox">
-      <label id="durLabel">⏱️ ¿Cuánto tiempo dura? (obligatorio)</label>
-      <div class="chips" id="durChips"></div>
-      <div id="durCustomWrap" class="hidden" style="margin-top:6px">
+      <label id="durLabel">Duración (obligatorio)</label>
+      <div class="chips" id="durChips" style="margin-bottom:0"></div>
+      <div id="durCustomWrap" class="hidden" style="margin-top:8px">
         <input id="evDurCustom" type="number" min="5" step="5" placeholder="Minutos exactos (ej: 75)" oninput="setCustomDur(this.value)" />
+      </div>
+    </div>
+
+    <!-- Repetición -->
+    <div class="field" id="evRecField">
+      <label>Repetición</label>
+      <div class="chips" id="evRecChips" style="margin-bottom:6px"></div>
+      <div id="evRecEndWrap" class="hidden">
+        <div class="chips" style="margin-bottom:8px">
+          <button type="button" id="recEndForever" class="chip" onclick="setRecEndMode('forever')">Para siempre</button>
+          <button type="button" id="recEndDate" class="chip" onclick="setRecEndMode('date')">Hasta fecha</button>
+        </div>
+        <div id="evRecHastaWrap" class="hidden">
+          <input id="evRecHasta" type="date" onchange="evForm.recurrencia.hasta=this.value" />
+        </div>
       </div>
     </div>
 
     <div class="field">
       <label>Categoría</label>
-      <div class="chips" id="evCatChips"></div>
+      <div class="chips" id="evCatChips" style="margin-bottom:0"></div>
     </div>
 
     <div class="field">
-      <label>¿Quién asiste?</label>
-      <div class="chips" id="evAsistChips"></div>
+      <label>Asistencia</label>
+      <div class="chips" id="evAsistChips" style="margin-bottom:0"></div>
     </div>
 
     <div class="field">
-      <label>📧 ¿A qué correos enviamos la convocatoria?</label>
-      <div class="chips">
+      <label>Convocatorias por correo</label>
+      <div class="chips" style="margin-bottom:6px">
         <button type="button" class="chip" onclick="presetEmails('all')">Los 4</button>
         <button type="button" class="chip" onclick="presetEmails('gus')">Solo Gus</button>
         <button type="button" class="chip" onclick="presetEmails('laura')">Solo Laura</button>
@@ -303,16 +517,16 @@
         <button type="button" id="m_lauraPersonal" class="mail-btn" onclick="toggleMail('lauraPersonal')">Laura Personal</button>
         <button type="button" id="m_lauraTrabajo" class="mail-btn" onclick="toggleMail('lauraTrabajo')">Laura Trabajo</button>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500;font-size:13px">
-        <input type="checkbox" id="evDiscreto" checked style="width:18px;height:18px" />
+      <label class="check-label" style="margin-top:10px">
+        <input type="checkbox" id="evDiscreto" checked />
         Envío desdoblado (en trabajo saldrá "Ocupado — Personal")
       </label>
     </div>
 
     <div class="field">
-      <label>🚗 ¿Bloquear desplazamientos? (se envían convos aparte)</label>
-      <div class="chips" id="evDespChips"></div>
-      <div id="evDespModoWrap" class="chips hidden">
+      <label>Bloquear desplazamientos (convocatorias aparte)</label>
+      <div class="chips" id="evDespChips" style="margin-bottom:6px"></div>
+      <div id="evDespModoWrap" class="chips hidden" style="margin-bottom:0">
         <button type="button" id="dm_ida" class="chip" onclick="setDespModo('ida')">Solo ida</button>
         <button type="button" id="dm_ida_vuelta" class="chip" onclick="setDespModo('ida_vuelta')">Ida y vuelta</button>
       </div>
@@ -323,19 +537,34 @@
       <textarea id="evNotas" rows="2" placeholder="Llevar cartilla, código portal..."></textarea>
     </div>
 
-    <div id="evCloseTaskWrap" class="backlog-link-box hidden">
-      <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:13px;cursor:pointer">
-        <input type="checkbox" id="evCloseSourceTask" style="width:18px;height:18px" />
+    <div id="evCloseTaskWrap" class="info-box hidden">
+      <label class="check-label">
+        <input type="checkbox" id="evCloseSourceTask" />
         Marcar tarea del Backlog como hecha al guardar
       </label>
-      <div style="font-size:11px;color:var(--muted);margin-top:4px;padding-left:26px">
-        Si lo dejas sin marcar, la tarea seguirá en el Backlog marcada como "En curso".
+      <div style="font-size:11.5px;color:var(--text-sec);margin-top:4px;padding-left:27px">
+        Si la dejas sin marcar, seguirá en el Backlog marcada como "En curso".
       </div>
     </div>
 
     <div class="row2">
       <button class="btn sec" onclick="closeModal('eventModal')">Cancelar</button>
-      <button class="btn" id="evSaveBtn" onclick="saveEvent()">Guardar y enviar convos</button>
+      <button class="btn" id="evSaveBtn" onclick="saveEvent()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BORRAR RECURRENCIA -->
+<div id="deleteRecModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('deleteRecModal')">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <h2>Eliminar evento repetitivo <button class="icon-btn" onclick="closeModal('deleteRecModal')" id="closeDelRecBtn"></button></h2>
+    <p id="delRecDesc" style="font-size:14px;color:var(--text-sec);margin:0 0 14px;line-height:1.4"></p>
+    <div class="stack-btns">
+      <button class="btn danger" id="btnDelSingle" onclick="confirmDeleteRec('single')">Eliminar solo este día</button>
+      <button class="btn danger" id="btnDelFollowing" onclick="confirmDeleteRec('following')">Eliminar este y los siguientes</button>
+      <button class="btn danger-solid" onclick="confirmDeleteRec('all')">Eliminar toda la serie</button>
+      <button class="btn sec" onclick="closeModal('deleteRecModal')">Cancelar</button>
     </div>
   </div>
 </div>
@@ -343,19 +572,20 @@
 <!-- MODAL TAREA -->
 <div id="taskModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('taskModal')">
   <div class="modal">
-    <h2><span id="tkModalTitle">Nueva tarea (Backlog)</span> <button class="icon-btn" onclick="closeModal('taskModal')">✕</button></h2>
+    <div class="sheet-handle"></div>
+    <h2><span id="tkModalTitle">Nueva tarea</span> <button class="icon-btn" onclick="closeModal('taskModal')" id="closeTkBtn"></button></h2>
     <input type="hidden" id="tkId" />
     <div class="field">
       <label>¿Qué hay que hacer?</label>
       <input id="tkTitulo" type="text" placeholder="Ej: Cambiar filtros del coche" />
     </div>
     <div class="field">
-      <label>Owner</label>
-      <div class="chips" id="tkOwnerChips"></div>
+      <label>Responsable</label>
+      <div class="chips" id="tkOwnerChips" style="margin-bottom:0"></div>
     </div>
     <div class="field">
-      <label>Etiqueta</label>
-      <div class="chips" id="tkCatChips"></div>
+      <label>Categoría</label>
+      <div class="chips" id="tkCatChips" style="margin-bottom:0"></div>
     </div>
     <div class="field">
       <label>Notas</label>
@@ -363,7 +593,7 @@
     </div>
     <div class="row2">
       <button class="btn sec" onclick="closeModal('taskModal')">Cancelar</button>
-      <button class="btn" onclick="saveTask()">Guardar en Backlog</button>
+      <button class="btn" onclick="saveTask()">Guardar</button>
     </div>
   </div>
 </div>
@@ -371,9 +601,10 @@
 <!-- MODAL AJUSTES -->
 <div id="setupModal" class="modal-bg hidden" onclick="if(event.target===this && getCreds().url) closeModal('setupModal')">
   <div class="modal">
-    <h2>⚙️ Ajustes <span style="font-size:12px;color:var(--muted);font-weight:500">v1.1</span></h2>
-    <p style="font-size:13px;color:var(--muted);margin-top:0">
-      Estos datos se guardan solo en este teléfono (nunca en GitHub).
+    <div class="sheet-handle"></div>
+    <h2><span>Ajustes <span style="font-size:12px;color:var(--text-ter);font-weight:500">v1.2</span></span> <button class="icon-btn" onclick="if(getCreds().url) closeModal('setupModal')" id="closeSetupBtn"></button></h2>
+    <p style="font-size:13px;color:var(--text-sec);margin-top:0">
+      Estos datos se guardan únicamente en este teléfono.
     </p>
     <div class="field">
       <label>URL de Google Apps Script (termina en /exec)</label>
@@ -383,35 +614,106 @@
       <label>PIN familiar (APP_PIN)</label>
       <input id="cfgPin" type="password" inputmode="numeric" placeholder="Ej: 4829" />
     </div>
-    <button class="btn" style="width:100%;margin-bottom:10px" onclick="saveConnection()">Guardar y conectar</button>
-    <button class="btn sec" style="width:100%" onclick="forceAppUpdate()">🔄 Forzar actualización visual (no borra datos)</button>
+    <div class="stack-btns">
+      <button class="btn" onclick="saveConnection()">Guardar y conectar</button>
+      <button class="btn sec" onclick="forceAppUpdate()">Forzar actualización visual (no borra datos)</button>
+    </div>
   </div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
 <script>
-// Icono limpio para iPhone al añadir a pantalla de inicio
+// Iconos vectoriales lineales (estilo iOS / Lucide — cero emojis)
+const SVGS = {
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  backlog: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  cart: '<circle cx="8" cy="21" r="1.2"/><circle cx="19" cy="21" r="1.2"/><path d="M2.5 3h2.3l2.4 12.2a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L22 7H6"/>',
+  baby: '<circle cx="12" cy="8" r="4.5"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  chevL: '<path d="m15 18-6-6 6-6"/>',
+  chevR: '<path d="m9 18 6-6-6-6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  trash: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  starFill: '<polygon fill="currentColor" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>'
+};
+
+function icon(name, size = 16, cls = '') {
+  return `<span class="ico ${cls}" style="width:${size}px;height:${size}px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SVGS[name] || ''}</svg></span>`;
+}
+
+// Icono limpio vectorial para iPhone al añadir a pantalla de inicio
 (function setAppleIcon() {
   try {
     const c = document.createElement('canvas'); c.width = 180; c.height = 180;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#2563eb'; ctx.fillRect(0, 0, 180, 180);
-    ctx.font = '100px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🏡', 90, 96);
+    const g = ctx.createLinearGradient(0, 0, 0, 180);
+    g.addColorStop(0, '#0a84ff'); g.addColorStop(1, '#0055d4');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 180, 180);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(46, 86); ctx.lineTo(90, 48); ctx.lineTo(134, 86);
+    ctx.lineTo(134, 134); ctx.lineTo(104, 134); ctx.lineTo(104, 106);
+    ctx.lineTo(76, 106); ctx.lineTo(76, 134); ctx.lineTo(46, 134); ctx.closePath();
+    ctx.stroke();
     const link = document.createElement('link');
     link.rel = 'apple-touch-icon'; link.href = c.toDataURL('image/png');
     document.head.appendChild(link);
   } catch (e) {}
 })();
 
+// Inicializar iconos estáticos
+document.getElementById('btnRefresh').innerHTML = icon('refresh', 19);
+document.getElementById('btnSettings').innerHTML = icon('settings', 19);
+document.getElementById('btnPrevM').innerHTML = icon('chevL', 20);
+document.getElementById('btnNextM').innerHTML = icon('chevR', 20);
+document.getElementById('btnAddShop').innerHTML = icon('plus', 20);
+document.getElementById('btnBasicosToggle').innerHTML = icon('star', 14) + ' Básicos';
+document.getElementById('btnClearShop').innerHTML = icon('trash', 14) + ' Limpiar';
+document.getElementById('btnNewTask').innerHTML = icon('plus', 14) + ' Nueva tarea';
+document.getElementById('btnAddFicha').innerHTML = icon('plus', 14) + ' Añadir campo';
+document.getElementById('btnMapsPreview').innerHTML = icon('pin', 14) + ' Maps';
+document.getElementById('fabBtn').innerHTML = icon('plus', 24);
+document.getElementById('closeEvBtn').innerHTML = icon('close', 20);
+document.getElementById('closeTkBtn').innerHTML = icon('close', 20);
+document.getElementById('closeSetupBtn').innerHTML = icon('close', 20);
+document.getElementById('closeDelRecBtn').innerHTML = icon('close', 20);
+document.getElementById('nav-agenda').innerHTML = icon('calendar', 21) + '<span>Agenda</span>';
+document.getElementById('nav-backlog').innerHTML = icon('backlog', 21) + '<span>Backlog</span>';
+document.getElementById('nav-compra').innerHTML = icon('cart', 21) + '<span>Compra</span>';
+document.getElementById('nav-hija').innerHTML = icon('baby', 21) + '<span>Hija</span>';
+
 const STORAGE_KEY = 'casa_app_cache_v1';
 const QUEUE_KEY = 'casa_app_queue_v1';
 const CATS = ['Hija', 'Médico', 'Amigos/Ocio', 'Casa', 'Gestiones'];
+const CAT_COLORS = {
+  'Hija': 'var(--cat-hija)',
+  'Médico': 'var(--cat-medico)',
+  'Amigos/Ocio': 'var(--cat-ocio)',
+  'Casa': 'var(--cat-casa)',
+  'Gestiones': 'var(--cat-gestiones)'
+};
 const OWNERS = ['Gus', 'Laura', 'Ambos'];
 const ASISTS = ['Los dos', 'Solo Gus', 'Solo Laura'];
 const DURS = [30, 45, 60, 90, 120, 180];
 const DESPS = [0, 15, 30, 45, 60];
+const RECS = [
+  { key: 'ninguna', label: 'No' },
+  { key: 'semanal', label: 'Cada semana' },
+  { key: 'quincenal', label: 'Cada 2 sem.' },
+  { key: 'mensual', label: 'Cada mes' }
+];
 const STORES = ['Todas', 'Súper', 'Farmacia', 'Bebé', 'Amazon', 'Otros'];
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"agenda":[],"compra":[],"ficha":[],"config":{}}');
@@ -426,10 +728,20 @@ let fBacklog = { owner: 'Todos', showDone: false };
 let fShopStore = 'Todas';
 let evForm = {};
 let tkForm = { id: '', owner: 'Ambos', etiqueta: 'Casa' };
+let pendingDelRec = null;
 
 function todayIso() {
   const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  return dateToIso(d);
+}
+
+function dateToIso(dt) {
+  return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+}
+
+function addDaysIso(iso, delta) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return dateToIso(new Date(y, m - 1, d + delta));
 }
 
 function formatShortDate(iso) {
@@ -438,6 +750,73 @@ function formatShortDate(iso) {
   const dt = new Date(y, m - 1, d);
   const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   return dias[dt.getDay()] + ' ' + String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0');
+}
+
+function isRecurring(ev) {
+  return Boolean(ev && ev.recurrencia && ev.recurrencia.tipo && ev.recurrencia.tipo !== 'ninguna');
+}
+
+function recShortLabel(rec) {
+  if (!rec || !rec.tipo || rec.tipo === 'ninguna') return '';
+  const m = { semanal: 'Semanal', quincenal: 'Cada 2 sem.', mensual: 'Mensual' };
+  return m[rec.tipo] || rec.tipo;
+}
+
+// Expansión de eventos recurrentes para Calendario, Lista y Backlog
+function expandEvents(agenda, startIso, endIso) {
+  const out = [];
+  (agenda || []).forEach(ev => {
+    if (ev.tipo !== 'Evento' || ev.estado === 'Cancelado' || !ev.fecha) return;
+    if (!isRecurring(ev)) {
+      if (ev.fecha >= startIso && ev.fecha <= endIso) out.push(ev);
+      return;
+    }
+
+    const rec = ev.recurrencia;
+    const effEnd = (rec.hasta && rec.hasta < endIso) ? rec.hasta : endIso;
+    if (ev.fecha > effEnd) return;
+
+    const excs = Array.isArray(ev.excepciones) ? ev.excepciones : [];
+    const [sy, sm, sd] = ev.fecha.split('-').map(Number);
+
+    if (rec.tipo === 'semanal' || rec.tipo === 'quincenal') {
+      const step = rec.tipo === 'quincenal' ? 14 : 7;
+      const cur = new Date(sy, sm - 1, sd);
+      const [ry, rm, rd] = startIso.split('-').map(Number);
+      const rangeStart = new Date(ry, rm - 1, rd);
+      if (cur < rangeStart) {
+        const diffDays = Math.floor((rangeStart.getTime() - cur.getTime()) / 86400000);
+        cur.setDate(cur.getDate() + Math.floor(diffDays / step) * step);
+      }
+      let guard = 0;
+      while (guard++ < 500) {
+        const iso = dateToIso(cur);
+        if (iso > effEnd) break;
+        if (iso >= startIso && !excs.includes(iso)) {
+          out.push({ ...ev, fecha: iso, _isOccurrence: true, _seriesId: ev.id, _occDate: iso, _seriesStart: ev.fecha });
+        }
+        cur.setDate(cur.getDate() + step);
+      }
+    } else if (rec.tipo === 'mensual') {
+      const [ry, rm] = startIso.split('-').map(Number);
+      let monthOffset = Math.max(0, (ry - sy) * 12 + (rm - sm) - 1);
+      let guard = 0;
+      while (guard++ < 500) {
+        const totalM = (sm - 1) + monthOffset;
+        const candY = sy + Math.floor(totalM / 12);
+        const candM = ((totalM % 12) + 12) % 12;
+        const cand = new Date(candY, candM, sd);
+        monthOffset++;
+        if (cand.getMonth() !== candM) continue;
+        const iso = dateToIso(cand);
+        if (iso > effEnd) break;
+        if (iso >= ev.fecha && iso >= startIso && !excs.includes(iso)) {
+          out.push({ ...ev, fecha: iso, _isOccurrence: true, _seriesId: ev.id, _occDate: iso, _seriesStart: ev.fecha });
+        }
+      }
+    }
+  });
+  return out.sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
 }
 
 function buildMapsUrl(ubicacion) {
@@ -462,9 +841,8 @@ function toast(msg) {
 }
 
 function setSyncBadge(text, cls) {
-  const el = document.getElementById('syncStatus');
-  el.textContent = text;
-  el.className = 'sync-dot ' + (cls || '');
+  document.getElementById('syncStatus').textContent = text;
+  document.getElementById('syncPill').className = 'sync-pill ' + (cls || '');
 }
 
 function getCreds() {
@@ -498,7 +876,7 @@ async function apiCall(action, payload = {}) {
   try {
     json = JSON.parse(raw);
   } catch (e) {
-    throw new Error('Respuesta inválida: revisa que la URL termina en /exec y el acceso esté en "Cualquier persona".');
+    throw new Error('Respuesta inválida: revisa la URL /exec y el acceso en Apps Script.');
   }
   if (!json.ok) throw new Error(json.error || 'Error del servidor');
   if (json.data) {
@@ -511,7 +889,7 @@ async function apiCall(action, payload = {}) {
 async function loadAll(showMsg = false) {
   const { url, pin } = getCreds();
   if (!url || !pin) { openSetupModal(); return; }
-  setSyncBadge('Sincronizando...', 'pending');
+  setSyncBadge('Sincronizando', 'pending');
   try {
     await flushOfflineQueue();
     await apiCall('getAll');
@@ -519,9 +897,9 @@ async function loadAll(showMsg = false) {
     renderAll();
     if (showMsg) toast('Datos actualizados');
   } catch (e) {
-    setSyncBadge('Modo offline', 'pending');
+    setSyncBadge('Offline', 'pending');
     renderAll();
-    if (showMsg) toast(e.message || 'Sin red (usando caché local)');
+    if (showMsg) toast(e.message || 'Sin red (caché local)');
   }
 }
 
@@ -533,7 +911,7 @@ async function queueOrRun(action, payload) {
 
 async function flushOfflineQueue() {
   if (!offlineQueue.length) return;
-  setSyncBadge('Guardando...', 'pending');
+  setSyncBadge('Guardando', 'pending');
   while (offlineQueue.length > 0) {
     const job = offlineQueue[0];
     try {
@@ -586,24 +964,37 @@ function shiftMonth(delta) {
 function renderAgenda() {
   const fl = document.getElementById('agendaFilters');
   fl.innerHTML = '';
-  const addF = (label, active, fn) => {
+  const addF = (label, active, fn, dotColor) => {
     const b = document.createElement('button');
     b.className = 'chip' + (active ? ' active' : '');
-    b.textContent = label;
+    b.innerHTML = (dotColor ? `<span class="chip-dot" style="background:${active ? '#fff' : dotColor}"></span>` : '') + esc(label);
     b.onclick = fn;
     fl.appendChild(b);
   };
-  addF('👶 Hija', fAgenda.etiqueta === 'Hija', () => { fAgenda.etiqueta = fAgenda.etiqueta === 'Hija' ? 'Todas' : 'Hija'; renderAgenda(); });
+  addF('Hija', fAgenda.etiqueta === 'Hija', () => { fAgenda.etiqueta = fAgenda.etiqueta === 'Hija' ? 'Todas' : 'Hija'; renderAgenda(); }, 'var(--cat-hija)');
   ['Todos', 'Los dos', 'Solo Gus', 'Solo Laura'].forEach(a => {
-    addF(a === 'Todos' ? '👥 Todos' : a, fAgenda.asistencia === a, () => { fAgenda.asistencia = a; renderAgenda(); });
+    addF(a, fAgenda.asistencia === a, () => { fAgenda.asistencia = a; renderAgenda(); });
   });
 
-  const events = (state.agenda || []).filter(x => {
-    if (x.tipo !== 'Evento' || x.estado === 'Cancelado') return false;
+  const today = todayIso();
+  let rangeStart, rangeEnd;
+  if (agendaView === 'cal') {
+    const y = calDate.getFullYear(), m = calDate.getMonth();
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    rangeStart = y + '-' + String(m + 1).padStart(2, '0') + '-01';
+    rangeEnd = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(lastDay).padStart(2, '0');
+    if (selectedDay < rangeStart) rangeStart = selectedDay;
+    if (selectedDay > rangeEnd) rangeEnd = selectedDay;
+  } else {
+    rangeStart = today;
+    rangeEnd = addDaysIso(today, 90);
+  }
+
+  const events = expandEvents(state.agenda || [], rangeStart, rangeEnd).filter(x => {
     if (fAgenda.etiqueta !== 'Todas' && x.etiqueta !== fAgenda.etiqueta) return false;
     if (fAgenda.asistencia !== 'Todos' && x.asistencia !== fAgenda.asistencia) return false;
     return true;
-  }).sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
+  });
 
   if (agendaView === 'cal') {
     const y = calDate.getFullYear(), m = calDate.getMonth();
@@ -617,11 +1008,13 @@ function renderAgenda() {
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     for (let i = 0; i < firstDow; i++) grid.innerHTML += '<div></div>';
 
-    const today = todayIso();
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
       const dayEvs = events.filter(e => e.fecha === iso);
-      const dots = dayEvs.slice(0, 3).map(e => `<span class="cal-dot ${e.etiqueta==='Hija'?'hija':''}"></span>`).join('');
+      const dots = dayEvs.slice(0, 3).map(e => {
+        const col = CAT_COLORS[e.etiqueta] || 'var(--cat-casa)';
+        return `<span class="cal-dot" style="background:${iso===selectedDay?'rgba(255,255,255,0.85)':col}"></span>`;
+      }).join('');
       const cls = ['cal-day', iso === today ? 'today' : '', iso === selectedDay ? 'selected' : ''].join(' ');
       grid.innerHTML += `<div class="${cls}" onclick="selectedDay='${iso}';renderAgenda()"><span>${d}</span><div class="cal-dots">${dots}</div></div>`;
     }
@@ -629,11 +1022,11 @@ function renderAgenda() {
 
   const visible = agendaView === 'cal'
     ? events.filter(e => e.fecha === selectedDay)
-    : events.filter(e => e.fecha >= todayIso());
+    : events;
 
   const list = document.getElementById('agendaList');
   if (!visible.length) {
-    list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">No hay eventos ${agendaView==='cal'?'el '+selectedDay:'próximos'}.</div>`;
+    list.innerHTML = `<div class="card empty-card">No hay eventos ${agendaView==='cal'?'el '+formatShortDate(selectedDay):'en los próximos 90 días'}.</div>`;
     return;
   }
 
@@ -643,28 +1036,41 @@ function renderAgenda() {
     if (ev.correos?.gusTrabajo) mBadges.push('GT');
     if (ev.correos?.lauraPersonal) mBadges.push('LP');
     if (ev.correos?.lauraTrabajo) mBadges.push('LT');
-    const catCls = ev.etiqueta === 'Hija' ? 'hija' : (ev.etiqueta === 'Médico' ? 'medico' : 'ocio');
-    const despTxt = ev.desplazamientoMin > 0 ? `<span class="badge desp">🚗 ${ev.desplazamientoMin}m (${ev.desplazamientoModo==='ida_vuelta'?'I/V':'Ida'})</span>` : '';
-    const locHtml = ev.ubicacion
-      ? `<div><a class="loc-link" href="${escAttr(buildMapsUrl(ev.ubicacion))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📍 ${/^https?:\/\//i.test(ev.ubicacion) ? 'Abrir en Google Maps' : esc(ev.ubicacion)}</a></div>`
+    const accent = CAT_COLORS[ev.etiqueta] || 'var(--cat-casa)';
+    const despTxt = ev.desplazamientoMin > 0
+      ? `<span class="meta-item">${icon('car', 13)} ${ev.desplazamientoMin}m (${ev.desplazamientoModo==='ida_vuelta'?'I/V':'Ida'})</span>`
       : '';
+    const recBadge = ev._isOccurrence
+      ? `<span class="pill rec">${icon('repeat', 11)} ${esc(recShortLabel(ev.recurrencia))}</span>`
+      : '';
+    const locHtml = ev.ubicacion
+      ? `<div><a class="loc-link" href="${escAttr(buildMapsUrl(ev.ubicacion))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${icon('pin', 13)} ${/^https?:\/\//i.test(ev.ubicacion) ? 'Abrir en Maps' : esc(ev.ubicacion)}</a></div>`
+      : '';
+    const occParam = ev._isOccurrence ? `'${ev._occDate}'` : 'null';
+
     return `
-      <div class="card">
+      <div class="card event-card" style="--accent:${accent}">
         <div class="card-row">
-          <div style="flex:1" onclick="openEventModal('${ev.id}')">
-            <div class="title">${ev.horaInicio} · ${esc(ev.titulo)}</div>
+          <div style="flex:1;cursor:pointer" onclick="openEventModal('${ev.id}', null, ${occParam})">
+            <div class="title">
+              <span class="ev-time">${ev.horaInicio}</span>
+              <span>${esc(ev.titulo)}</span>
+            </div>
             <div class="meta">
-              <span>📅 ${ev.fecha}</span>
-              <span>⏱️ ${ev.duracionMin}m</span>
-              <span class="badge ${catCls}">${esc(ev.etiqueta)}</span>
-              <span class="badge">${esc(ev.asistencia)}</span>
+              ${agendaView === 'list' ? `<span class="meta-item">${icon('calendar', 13)} ${formatShortDate(ev.fecha)}</span>` : ''}
+              <span class="meta-item">${icon('clock', 13)} ${ev.duracionMin}m</span>
+              <span class="meta-item">${icon('users', 13)} ${esc(ev.asistencia)}</span>
               ${despTxt}
-              ${mBadges.length ? `<span class="badge mail">📧 ${mBadges.join('·')}</span>` : ''}
+            </div>
+            <div class="meta" style="margin-top:6px;gap:5px">
+              <span class="pill"><span class="chip-dot" style="background:${accent}"></span>${esc(ev.etiqueta)}</span>
+              ${recBadge}
+              ${mBadges.length ? `<span class="pill">${icon('mail', 11)} ${mBadges.join(' · ')}</span>` : ''}
             </div>
             ${locHtml}
-            ${ev.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(ev.notas)}</div>` : ''}
+            ${ev.notas ? `<div class="notes-txt">${esc(ev.notas)}</div>` : ''}
           </div>
-          <button class="icon-btn" onclick="deleteAgenda('${ev.id}')" title="Borrar">🗑️</button>
+          <button class="icon-btn danger-ico" onclick="requestDeleteAgenda('${ev.id}', ${occParam})" title="Eliminar">${icon('trash', 17)}</button>
         </div>
       </div>`;
   }).join('');
@@ -690,6 +1096,7 @@ function renderBacklog() {
   fl.appendChild(doneBtn);
 
   const today = todayIso();
+  const upcoming90 = expandEvents(state.agenda || [], today, addDaysIso(today, 90));
   const tasks = (state.agenda || []).filter(x => {
     if (x.tipo !== 'Tarea') return false;
     if (!fBacklog.showDone && x.estado === 'Hecho') return false;
@@ -699,42 +1106,43 @@ function renderBacklog() {
 
   const list = document.getElementById('backlogList');
   if (!tasks.length) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">Sin tareas pendientes en el Backlog 🎉</div>';
+    list.innerHTML = '<div class="card empty-card">Sin tareas pendientes en el Backlog.</div>';
     return;
   }
 
   list.innerHTML = tasks.map(t => {
     const isDone = t.estado === 'Hecho';
-    const linkedEvents = (state.agenda || [])
-      .filter(x => x.tipo === 'Evento' && x.estado !== 'Cancelado' && x.tareaOrigenId === t.id)
-      .sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
-    const upcoming = linkedEvents.filter(x => x.fecha >= today);
+    const accent = CAT_COLORS[t.etiqueta] || 'var(--cat-casa)';
+    const upcoming = upcoming90.filter(x => x.tareaOrigenId === t.id);
+    const pastLinked = (state.agenda || []).filter(x => x.tipo === 'Evento' && x.estado !== 'Cancelado' && x.tareaOrigenId === t.id && x.fecha < today);
 
     let linkedBadge = '';
     if (!isDone && upcoming.length > 0) {
       linkedBadge = upcoming.length === 1
-        ? `<span class="badge curso">📅 En curso · ${formatShortDate(upcoming[0].fecha)} ${upcoming[0].horaInicio}</span>`
-        : `<span class="badge curso">📅 En curso · ${upcoming.length} bloques (próx. ${formatShortDate(upcoming[0].fecha)})</span>`;
-    } else if (!isDone && linkedEvents.length > 0) {
-      linkedBadge = `<span class="badge">📅 ${linkedEvents.length} sesión(es) previa(s)</span>`;
+        ? `<span class="pill curso">${icon('calendar', 11)} En curso · ${formatShortDate(upcoming[0].fecha)} ${upcoming[0].horaInicio}</span>`
+        : `<span class="pill curso">${icon('calendar', 11)} En curso · ${upcoming.length} bloques (próx. ${formatShortDate(upcoming[0].fecha)})</span>`;
+    } else if (!isDone && pastLinked.length > 0) {
+      linkedBadge = `<span class="pill">${icon('calendar', 11)} ${pastLinked.length} sesión(es) previa(s)</span>`;
     }
 
     return `
       <div class="card" style="${isDone ? 'opacity:.55' : ''}">
-        <div class="card-row">
-          <div style="flex:1;cursor:pointer" onclick="openTaskModal('${t.id}')">
-            <div class="title" style="${isDone ? 'text-decoration:line-through' : ''}">${esc(t.titulo)}</div>
-            <div class="meta">
-              <span class="badge">👤 ${esc(t.owner)}</span>
-              <span class="badge ${t.etiqueta==='Hija'?'hija':''}">${esc(t.etiqueta)}</span>
+        <div class="task-row">
+          <div class="check-circle ${isDone ? 'checked' : ''}" onclick="toggleTaskDone('${t.id}','${isDone?'Pendiente':'Hecho'}')">
+            ${isDone ? icon('check', 13) : ''}
+          </div>
+          <div style="flex:1;cursor:pointer;min-width:0" onclick="openTaskModal('${t.id}')">
+            <div class="title" style="${isDone ? 'text-decoration:line-through;color:var(--text-ter)' : ''}">${esc(t.titulo)}</div>
+            <div class="meta" style="gap:5px">
+              <span class="pill">${icon('user', 11)} ${esc(t.owner)}</span>
+              <span class="pill"><span class="chip-dot" style="background:${accent}"></span>${esc(t.etiqueta)}</span>
               ${linkedBadge}
             </div>
-            ${t.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:5px">${esc(t.notas)}</div>` : ''}
+            ${t.notas ? `<div class="notes-txt">${esc(t.notas)}</div>` : ''}
           </div>
-          <div style="display:flex;gap:4px;align-items:center">
-            ${!isDone ? `<button class="btn sm" onclick="promoteTaskToEvent('${t.id}')">📅 Agendar</button>` : ''}
-            <button class="btn sec sm" onclick="toggleTaskDone('${t.id}','${isDone?'Pendiente':'Hecho'}')">${isDone?'↩️':'✓'}</button>
-            <button class="icon-btn" onclick="deleteAgenda('${t.id}')">🗑️</button>
+          <div style="display:flex;gap:2px;align-items:center">
+            ${!isDone ? `<button class="btn sec sm" onclick="promoteTaskToEvent('${t.id}')">${icon('calendar', 13)} Agendar</button>` : ''}
+            <button class="icon-btn danger-ico" onclick="requestDeleteAgenda('${t.id}', null)" title="Eliminar">${icon('trash', 16)}</button>
           </div>
         </div>
       </div>`;
@@ -742,7 +1150,7 @@ function renderBacklog() {
 }
 
 // ============================================================================
-// COMPRA
+// COMPRA (Lista continua estilo iOS)
 // ============================================================================
 function renderCompra() {
   const fl = document.getElementById('shopStoreFilters');
@@ -754,9 +1162,9 @@ function renderCompra() {
   document.getElementById('basicosChips').innerHTML = basicos.length
     ? basicos.map(b => {
         const active = b.comprado === 'NO';
-        return `<button class="chip ${active?'active':''}" onclick="addFromBasico('${escAttr(b.producto)}','${escAttr(b.tienda)}')">${active?'✓ ':'+ '}${esc(b.producto)}</button>`;
+        return `<button class="chip ${active?'active':''}" onclick="addFromBasico('${escAttr(b.producto)}','${escAttr(b.tienda)}')">${active ? icon('check', 12) : icon('plus', 12)} ${esc(b.producto)}</button>`;
       }).join('')
-    : '<span style="font-size:12px;color:var(--muted)">Pulsa ☆ en cualquier producto para guardarlo como básico.</span>';
+    : '<span style="font-size:12.5px;color:var(--text-ter)">Pulsa la estrella en cualquier producto para guardarlo como básico.</span>';
 
   const items = (state.compra || [])
     .filter(x => x.comprado !== 'BASICO_INACTIVO')
@@ -765,23 +1173,25 @@ function renderCompra() {
 
   const list = document.getElementById('shopList');
   if (!items.length) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">Lista vacía 🛒</div>';
+    list.innerHTML = '<div class="card empty-card">Lista de la compra vacía.</div>';
     return;
   }
 
-  list.innerHTML = items.map(it => {
+  list.innerHTML = '<div class="grouped-list">' + items.map(it => {
     const done = it.comprado === 'SI';
     return `
       <div class="shop-item ${done ? 'done' : ''}">
-        <div class="check-circle" onclick="toggleShop('${it.id}')">${done ? '✓' : ''}</div>
-        <div style="flex:1" onclick="toggleShop('${it.id}')">
-          <div class="shop-name" style="font-weight:600;font-size:15px">${esc(it.producto)}</div>
-          <div class="meta"><span class="badge">${esc(it.tienda)}</span></div>
+        <div class="check-circle ${done ? 'checked' : ''}" onclick="toggleShop('${it.id}')">${done ? icon('check', 13) : ''}</div>
+        <div style="flex:1;cursor:pointer;min-width:0" onclick="toggleShop('${it.id}')">
+          <div class="shop-name">${esc(it.producto)}</div>
+          <div class="shop-store">${esc(it.tienda)}</div>
         </div>
-        <button class="icon-btn" onclick="toggleBasico('${it.id}')" title="Marcar como básico">${it.esBasico ? '⭐' : '☆'}</button>
-        <button class="icon-btn" onclick="deleteShop('${it.id}')">🗑️</button>
+        <button class="icon-btn ${it.esBasico ? 'star-on' : ''}" onclick="toggleBasico('${it.id}')" title="Marcar como básico">
+          ${icon(it.esBasico ? 'starFill' : 'star', 17)}
+        </button>
+        <button class="icon-btn danger-ico" onclick="deleteShop('${it.id}')" title="Eliminar">${icon('trash', 16)}</button>
       </div>`;
-  }).join('');
+  }).join('') + '</div>';
 }
 
 function toggleBasicosPanel() { document.getElementById('basicosPanel').classList.toggle('hidden'); }
@@ -865,9 +1275,9 @@ function deleteShop(id) {
 function renderFicha() {
   const box = document.getElementById('fichaFields');
   box.innerHTML = (state.ficha || []).map((r, idx) => `
-    <div class="field">
-      <input type="text" value="${escAttr(r.clave)}" onchange="state.ficha[${idx}].clave=this.value" style="font-weight:700;border:none;padding:2px 0;font-size:13px;color:#374151" />
-      <input type="text" value="${escAttr(r.valor)}" onchange="state.ficha[${idx}].valor=this.value" placeholder="Sin rellenar..." />
+    <div class="ficha-row">
+      <input class="ficha-key" type="text" value="${escAttr(r.clave)}" onchange="state.ficha[${idx}].clave=this.value" />
+      <input class="ficha-val" type="text" value="${escAttr(r.valor)}" onchange="state.ficha[${idx}].valor=this.value" placeholder="Sin rellenar..." />
     </div>
   `).join('');
 }
@@ -876,7 +1286,7 @@ function addFichaRow() { state.ficha.push({ clave: 'Nuevo dato', valor: '' }); r
 
 async function saveFicha() {
   try {
-    setSyncBadge('Guardando...', 'pending');
+    setSyncBadge('Guardando', 'pending');
     await apiCall('saveFicha', { rows: state.ficha });
     setSyncBadge('Sincronizado', 'ok');
     toast('Ficha guardada');
@@ -884,21 +1294,29 @@ async function saveFicha() {
 }
 
 // ============================================================================
-// MODALES DE EVENTO Y BACKLOG
+// MODALES DE EVENTO (CON RECURRENCIA Y EXCEPCIONES) Y BACKLOG
 // ============================================================================
-function openEventModal(editId = null, prefill = null) {
+function openEventModal(editId = null, prefill = null, occDate = null) {
   const existing = editId ? state.agenda.find(x => x.id === editId) : null;
   const src = existing || prefill || {};
   const rawMail = src.correos || {};
+  const existingIsRec = existing ? isRecurring(existing) : false;
+  const effectiveOccDate = occDate || (existing ? existing.fecha : '');
 
   evForm = {
     id: existing ? existing.id : '',
+    isExistingRec: existingIsRec,
+    seriesStart: existing ? existing.fecha : '',
+    occDate: effectiveOccDate,
+    editScope: existingIsRec ? 'single' : 'all',
     sourceTaskId: src.tareaOrigenId || src.sourceTaskId || '',
     titulo: src.titulo || '',
-    fecha: src.fecha || selectedDay || todayIso(),
+    fecha: (existingIsRec && effectiveOccDate) ? effectiveOccDate : (src.fecha || selectedDay || todayIso()),
     horaInicio: src.horaInicio || '10:00',
     ubicacion: src.ubicacion || '',
     duracionMin: (src.duracionMin && Number(src.duracionMin) > 0) ? Number(src.duracionMin) : null,
+    recurrencia: src.recurrencia && src.recurrencia.tipo ? { tipo: src.recurrencia.tipo, hasta: src.recurrencia.hasta || '' } : { tipo: 'ninguna', hasta: '' },
+    recEndMode: (src.recurrencia && src.recurrencia.hasta) ? 'date' : 'forever',
     etiqueta: src.etiqueta || 'Casa',
     asistencia: src.asistencia || 'Los dos',
     desplazamientoMin: Number(src.desplazamientoMin) || 0,
@@ -922,14 +1340,30 @@ function openEventModal(editId = null, prefill = null) {
   document.getElementById('evUbicacion').value = evForm.ubicacion;
   document.getElementById('evDiscreto').checked = evForm.modoDiscreto;
   document.getElementById('evNotas').value = evForm.notas;
+  document.getElementById('evRecHasta').value = evForm.recurrencia.hasta || '';
 
-  // Mostrar casilla de cerrar tarea solo al agendar desde el Backlog (nuevo evento)
+  // Selector de alcance solo al editar evento recurrente
+  const scopeWrap = document.getElementById('evEditScopeWrap');
+  scopeWrap.classList.toggle('hidden', !existingIsRec);
+  if (existingIsRec) {
+    document.getElementById('evEditScopeLabel').textContent = 'Evento repetitivo · Ocurrencia del ' + formatShortDate(effectiveOccDate);
+    const isFirst = effectiveOccDate <= evForm.seriesStart;
+    const btnSeries = document.getElementById('sc_series');
+    btnSeries.textContent = isFirst ? 'Toda la serie' : 'Este y siguientes';
+    btnSeries.onclick = () => setEditScope(isFirst ? 'all' : 'following');
+  }
+
   const fromBacklog = !existing && Boolean(evForm.sourceTaskId);
   document.getElementById('evCloseTaskWrap').classList.toggle('hidden', !fromBacklog);
   document.getElementById('evCloseSourceTask').checked = false;
 
   renderEventFormChips();
   document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function setEditScope(scope) {
+  evForm.editScope = scope;
+  renderEventFormChips();
 }
 
 function promoteTaskToEvent(taskId) {
@@ -949,24 +1383,45 @@ function promoteTaskToEvent(taskId) {
 }
 
 function renderEventFormChips() {
+  // Alcance de edición de serie
+  if (evForm.isExistingRec) {
+    document.getElementById('sc_single').classList.toggle('active', evForm.editScope === 'single');
+    document.getElementById('sc_series').classList.toggle('active', evForm.editScope !== 'single');
+  }
+  // Ocultar selector de repetición cuando solo se edita un día puntual de la serie
+  const hideRec = evForm.isExistingRec && evForm.editScope === 'single';
+  document.getElementById('evRecField').classList.toggle('hidden', hideRec);
+
+  // Duración
   const needDur = !evForm.duracionMin;
   document.getElementById('durBox').classList.toggle('need-input', needDur);
   document.getElementById('durLabel').textContent = needDur
-    ? '⚠️ ¿Cuánto tiempo dura este evento? (elige una opción)'
-    : '⏱️ Duración seleccionada: ' + evForm.duracionMin + ' min';
+    ? '¿Cuánto tiempo dura? (elige una opción)'
+    : 'Duración seleccionada: ' + evForm.duracionMin + ' min';
 
   const isCustom = evForm.duracionMin && !DURS.includes(evForm.duracionMin);
   document.getElementById('durChips').innerHTML =
     DURS.map(m => `<button type="button" class="chip ${evForm.duracionMin===m?'active':''}" onclick="selectDur(${m})">${m>=60?(m/60)+'h':m+'m'}</button>`).join('') +
     `<button type="button" class="chip ${isCustom?'active':''}" onclick="openCustomDur()">Otro</button>`;
-
   document.getElementById('durCustomWrap').classList.toggle('hidden', !isCustom);
   if (isCustom) document.getElementById('evDurCustom').value = evForm.duracionMin;
 
+  // Repetición
+  document.getElementById('evRecChips').innerHTML = RECS.map(r =>
+    `<button type="button" class="chip ${evForm.recurrencia.tipo===r.key?'active':''}" onclick="selectRec('${r.key}')">${r.label}</button>`
+  ).join('');
+  const hasRec = evForm.recurrencia.tipo !== 'ninguna';
+  document.getElementById('evRecEndWrap').classList.toggle('hidden', !hasRec);
+  document.getElementById('recEndForever').classList.toggle('active', evForm.recEndMode === 'forever');
+  document.getElementById('recEndDate').classList.toggle('active', evForm.recEndMode === 'date');
+  document.getElementById('evRecHastaWrap').classList.toggle('hidden', !hasRec || evForm.recEndMode !== 'date');
+
+  // Categoría
   document.getElementById('evCatChips').innerHTML = CATS.map(c =>
-    `<button type="button" class="chip ${evForm.etiqueta===c?'active':''}" onclick="selectEvCat('${c}')">${c}</button>`
+    `<button type="button" class="chip ${evForm.etiqueta===c?'active':''}" onclick="selectEvCat('${c}')"><span class="chip-dot" style="background:${evForm.etiqueta===c?'#fff':CAT_COLORS[c]}"></span>${c}</button>`
   ).join('');
 
+  // Asistencia
   document.getElementById('evAsistChips').innerHTML = ASISTS.map(a =>
     `<button type="button" class="chip ${evForm.asistencia===a?'active':''}" onclick="selectEvAsist('${a}')">${a}</button>`
   ).join('');
@@ -975,6 +1430,7 @@ function renderEventFormChips() {
     document.getElementById('m_' + k).classList.toggle('on', Boolean(evForm.correos[k]));
   });
 
+  // Desplazamiento
   document.getElementById('evDespChips').innerHTML = DESPS.map(m =>
     `<button type="button" class="chip ${evForm.desplazamientoMin===m?'active':''}" onclick="selectDesp(${m})">${m===0?'No':m+' min'}</button>`
   ).join('');
@@ -990,8 +1446,18 @@ function setCustomDur(val) {
   evForm.duracionMin = n > 0 ? n : null;
   document.getElementById('durBox').classList.toggle('need-input', !evForm.duracionMin);
   document.getElementById('durLabel').textContent = evForm.duracionMin
-    ? '⏱️ Duración seleccionada: ' + evForm.duracionMin + ' min'
-    : '⚠️ ¿Cuánto tiempo dura este evento?';
+    ? 'Duración seleccionada: ' + evForm.duracionMin + ' min'
+    : '¿Cuánto tiempo dura?';
+}
+function selectRec(tipo) {
+  evForm.recurrencia.tipo = tipo;
+  if (tipo === 'ninguna') { evForm.recurrencia.hasta = ''; evForm.recEndMode = 'forever'; }
+  renderEventFormChips();
+}
+function setRecEndMode(mode) {
+  evForm.recEndMode = mode;
+  if (mode === 'forever') { evForm.recurrencia.hasta = ''; document.getElementById('evRecHasta').value = ''; }
+  renderEventFormChips();
 }
 function selectEvCat(c) {
   evForm.etiqueta = c;
@@ -1033,12 +1499,26 @@ async function saveEvent() {
     return;
   }
 
+  const recPayload = (evForm.isExistingRec && evForm.editScope === 'single')
+    ? { tipo: 'ninguna', hasta: '' }
+    : {
+        tipo: evForm.recurrencia.tipo,
+        hasta: evForm.recEndMode === 'date' ? (document.getElementById('evRecHasta').value || '') : ''
+      };
+
+  if (recPayload.tipo !== 'ninguna' && recPayload.hasta && recPayload.hasta < fecha) {
+    toast('La fecha fin de repetición no puede ser anterior al evento');
+    return;
+  }
+
   const closeSourceTask = !evForm.id && Boolean(evForm.sourceTaskId) && document.getElementById('evCloseSourceTask').checked;
   const btn = document.getElementById('evSaveBtn');
-  btn.disabled = true; btn.textContent = 'Enviando convos...';
+  btn.disabled = true; btn.textContent = 'Guardando...';
   try {
     await apiCall('saveItem', {
       id: evForm.id || undefined,
+      editScope: evForm.editScope,
+      occDate: evForm.occDate,
       tareaOrigenId: evForm.sourceTaskId || '',
       closeSourceTask: closeSourceTask,
       tipo: 'Evento',
@@ -1049,6 +1529,7 @@ async function saveEvent() {
       fecha, horaInicio,
       ubicacion: document.getElementById('evUbicacion').value.trim(),
       duracionMin: evForm.duracionMin,
+      recurrencia: recPayload,
       desplazamientoMin: evForm.desplazamientoMin,
       desplazamientoModo: evForm.desplazamientoModo,
       correos: evForm.correos,
@@ -1060,11 +1541,11 @@ async function saveEvent() {
     closeModal('eventModal');
     renderAll();
     const anyMail = Object.values(evForm.correos).some(Boolean);
-    toast(anyMail ? '✅ Evento guardado y convocatorias enviadas' : '✅ Evento guardado (sin convocatorias)');
+    toast(anyMail ? 'Evento guardado y convocatorias enviadas' : 'Evento guardado');
   } catch (e) {
     toast('Error: ' + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = 'Guardar y enviar convos';
+    btn.disabled = false; btn.textContent = 'Guardar';
   }
 }
 
@@ -1075,7 +1556,7 @@ function openTaskModal(editId = null) {
     owner: existing ? existing.owner : 'Ambos',
     etiqueta: existing ? existing.etiqueta : 'Casa'
   };
-  document.getElementById('tkModalTitle').textContent = existing ? 'Editar tarea' : 'Nueva tarea (Backlog)';
+  document.getElementById('tkModalTitle').textContent = existing ? 'Editar tarea' : 'Nueva tarea';
   document.getElementById('tkId').value = tkForm.id;
   document.getElementById('tkTitulo').value = existing ? existing.titulo : '';
   document.getElementById('tkNotas').value = existing ? existing.notas : '';
@@ -1088,7 +1569,7 @@ function renderTaskChips() {
     `<button type="button" class="chip ${tkForm.owner===o?'active':''}" onclick="tkForm.owner='${o}';renderTaskChips()">${o}</button>`
   ).join('');
   document.getElementById('tkCatChips').innerHTML = CATS.map(c =>
-    `<button type="button" class="chip ${tkForm.etiqueta===c?'active':''}" onclick="tkForm.etiqueta='${c}';renderTaskChips()">${c}</button>`
+    `<button type="button" class="chip ${tkForm.etiqueta===c?'active':''}" onclick="tkForm.etiqueta='${c}';renderTaskChips()"><span class="chip-dot" style="background:${tkForm.etiqueta===c?'#fff':CAT_COLORS[c]}"></span>${c}</button>`
   ).join('');
 }
 
@@ -1096,7 +1577,7 @@ async function saveTask() {
   const titulo = document.getElementById('tkTitulo').value.trim();
   if (!titulo) { toast('Escribe la tarea'); return; }
   try {
-    setSyncBadge('Guardando...', 'pending');
+    setSyncBadge('Guardando', 'pending');
     await apiCall('saveItem', {
       id: tkForm.id || undefined, tipo: 'Tarea', titulo,
       owner: tkForm.owner, etiqueta: tkForm.etiqueta,
@@ -1105,7 +1586,7 @@ async function saveTask() {
     closeModal('taskModal');
     setSyncBadge('Sincronizado', 'ok');
     renderAll();
-    toast(tkForm.id ? '📌 Tarea actualizada' : '📌 Añadida al Backlog');
+    toast(tkForm.id ? 'Tarea actualizada' : 'Añadida al Backlog');
   } catch (e) { toast('Error: ' + e.message); }
 }
 
@@ -1117,15 +1598,39 @@ async function toggleTaskDone(id, estado) {
   await queueOrRun('toggleTask', { id, estado });
 }
 
-async function deleteAgenda(id) {
-  if (!confirm('¿Borrar este registro? Si es evento, también se cancelarán sus convocatorias (y desplazamientos).')) return;
+function requestDeleteAgenda(id, occDate) {
+  const item = state.agenda.find(x => x.id === id);
+  if (item && isRecurring(item) && occDate) {
+    pendingDelRec = { id, occDate, seriesStart: item.fecha, titulo: item.titulo };
+    document.getElementById('delRecDesc').textContent = `"${item.titulo}" se repite periódicamente. ¿Qué quieres eliminar?`;
+    document.getElementById('btnDelSingle').textContent = 'Solo este día (' + formatShortDate(occDate) + ')';
+    document.getElementById('btnDelFollowing').classList.toggle('hidden', occDate <= item.fecha);
+    document.getElementById('deleteRecModal').classList.remove('hidden');
+    return;
+  }
+  if (!confirm('¿Eliminar este registro? Si es evento, también se cancelarán sus convocatorias.')) return;
+  executeDeleteAgenda(id, 'all', '');
+}
+
+async function confirmDeleteRec(scope) {
+  if (!pendingDelRec) return;
+  const { id, occDate } = pendingDelRec;
+  pendingDelRec = null;
+  closeModal('deleteRecModal');
+  await executeDeleteAgenda(id, scope, occDate);
+}
+
+async function executeDeleteAgenda(id, scope, occDate) {
   try {
-    setSyncBadge('Borrando...', 'pending');
-    await apiCall('deleteItem', { id });
+    setSyncBadge('Eliminando', 'pending');
+    await apiCall('deleteItem', { id, scope, occDate });
     setSyncBadge('Sincronizado', 'ok');
     renderAll();
-    toast('Eliminado');
-  } catch (e) { toast('Error: ' + e.message); }
+    toast(scope === 'single' ? 'Ocurrencia eliminada' : 'Eliminado');
+  } catch (e) {
+    setSyncBadge('Error', 'pending');
+    toast('Error: ' + e.message);
+  }
 }
 
 // ============================================================================
